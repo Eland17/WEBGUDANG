@@ -40,16 +40,95 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ari
 .wms-combo-empty{padding:10px;text-align:center;color:#8a98aa;font-size:11.5px}
 
 /* Dashboard: persentase jumlah material per buyer */
-.buyer-share-list{display:flex;flex-direction:column;gap:13px;max-height:235px;overflow:auto;padding:2px 3px 2px 0}
-.buyer-share-row{display:flex;flex-direction:column;gap:5px}
-.buyer-share-label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11.5px}
-.buyer-share-label b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.buyer-share-label span{flex:0 0 auto;color:var(--muted);font-size:10.5px;font-variant-numeric:tabular-nums}
-.buyer-share-track{height:10px;background:#edf2f7;border-radius:99px;overflow:hidden}
-.buyer-share-fill{height:100%;border-radius:99px;min-width:0;transition:width .25s ease}
-.buyer-share-panel .legend{line-height:1.5}
+.buyer-share-panel{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.buyer-share-list{display:flex;flex-direction:column;gap:10px;max-height:164px;overflow-y:auto;overflow-x:hidden;padding:2px 4px 2px 0;scrollbar-width:thin}
+.buyer-share-row{display:flex;flex-direction:column;gap:4px;min-width:0}
+.buyer-share-label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;min-width:0}
+.buyer-share-label b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.buyer-share-label span{flex:0 0 auto;color:var(--muted);font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.buyer-share-track{height:9px;width:100%;background:#edf2f7;border-radius:99px;overflow:hidden;flex-shrink:0}
+.buyer-share-fill{height:100%;border-radius:99px;min-width:0;max-width:100%;transition:width .28s ease}
+.buyer-share-panel .legend{line-height:1.45;margin-top:8px}
 body.dark-mode .buyer-share-track{background:#25344b}
-@media(max-width:700px){.buyer-share-list{max-height:210px}.buyer-share-label{font-size:10.5px}.buyer-share-label span{font-size:9.5px}}
+@media(max-width:700px){.buyer-share-list{max-height:150px;gap:8px}.buyer-share-label{font-size:11px;gap:6px}.buyer-share-label span{font-size:10px}.buyer-share-track{height:8px}}
+/* Dashboard Multi-Page Carousel (Bullet Dots + Swipe) & Warehouse Capacity Donut */
+.dash-pager-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:white;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin-bottom:12px;box-shadow:0 2px 8px #1c355008;flex-wrap:wrap}
+.dash-pager-info{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.dash-pager-info b{color:var(--text);font-size:12.5px}
+.dash-dots{display:flex;align-items:center;gap:8px}
+.dash-dot{height:10px;width:10px;border-radius:999px;border:0;padding:0;background:#cbd5e1;cursor:pointer;transition:all .24s cubic-bezier(.22,1,.36,1)}
+.dash-dot:hover{background:#94a3b8;transform:scale(1.15)}
+.dash-dot.active{width:28px;background:var(--blue);box-shadow:0 0 0 3px rgba(22,119,210,.16)}
+.dash-nav-btns{display:flex;align-items:center;gap:6px}
+.dash-nav-arrow{border:1px solid #d5deea;background:#f8fafc;color:#334155;border-radius:6px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.dash-nav-arrow:hover:not(:disabled){background:#eef6ff;border-color:var(--blue);color:var(--blue)}
+.dash-nav-arrow:disabled{opacity:.42;cursor:not-allowed}
+
+.dash-carousel-viewport{overflow:hidden;width:100%;touch-action:pan-y;border-radius:10px}
+.dash-carousel-track{display:flex;width:300%;transition:transform .34s cubic-bezier(.22,1,.36,1);will-change:transform}
+.dash-carousel-slide{flex:0 0 33.333333%;width:33.333333%;min-width:0;padding:1px}
+
+/* Donut Chart Kapasitas Warehouse per Satuan */
+.wh-cap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.wh-cap-card{background:white;border:1px solid var(--line);border-radius:10px;padding:13px 14px;box-shadow:0 2px 8px #1c355008;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;overflow:hidden;transition:border-color .15s}
+.wh-cap-card:hover{border-color:#bfd7f5}
+.wh-cap-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.wh-cap-unit-title{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--text);min-width:0}
+.wh-cap-unit-title>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wh-cap-unit-badge{background:#eaf3ff;color:var(--blue);padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:800;letter-spacing:.4px;flex-shrink:0}
+.wh-cap-body{display:flex;align-items:center;gap:14px;min-width:0}
+.wh-donut-wrap{position:relative;width:104px;height:104px;flex:0 0 104px;display:grid;place-items:center}
+.wh-donut-svg{width:104px;height:104px;transform:rotate(-90deg);overflow:hidden;display:block}
+.wh-donut-bg{fill:none;stroke:#e9eff6;stroke-width:10.5}
+.wh-donut-fg{fill:none;stroke-width:10.5;stroke-linecap:round;transition:stroke-dashoffset .45s ease,stroke .25s ease}
+.wh-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 6px}
+.wh-donut-center strong{font-size:15px;line-height:1.1;margin:0;color:var(--text);font-variant-numeric:tabular-nums}
+.wh-donut-center small{font-size:9px;color:var(--muted);margin-top:2px;font-weight:600}
+.wh-cap-metrics{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11.5px}
+.wh-cap-metric-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px dashed #edf2f7;padding-bottom:4px;min-width:0}
+.wh-cap-metric-row:last-child{border-bottom:0;padding-bottom:0}
+.wh-cap-metric-row span{color:var(--muted);font-size:11px;white-space:nowrap;flex-shrink:0}
+.wh-cap-metric-row b{font-variant-numeric:tabular-nums;font-size:11.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wh-cap-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:7px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);flex-wrap:wrap}
+.wh-cap-foot>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Kartu Gabungan METER + YARD dalam 1 Grafik Lingkaran */
+.wh-cap-card.wh-cap-combined{grid-column:1 / -1;border-color:#bfd7f5;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%)}
+.wh-legend-dot{width:9px;height:9px;border-radius:3px;flex:0 0 9px}
+body.dark-mode .wh-cap-card.wh-cap-combined{background:linear-gradient(180deg,#111b2e 0%,#14223a 100%);border-color:#2b4770}
+@media(max-width:920px){
+  .wh-cap-grid{grid-template-columns:1fr}
+  .wh-cap-card.wh-cap-combined{grid-column:1 / -1}
+}
+@media(max-width:700px){
+  .wh-cap-card{padding:11px 12px;gap:8px}
+  .wh-cap-body{gap:11px}
+  .wh-donut-wrap{width:92px;height:92px;flex:0 0 92px}
+  .wh-donut-svg{width:92px;height:92px}
+  .wh-donut-center strong{font-size:13.5px}
+  .wh-cap-metric-row span{font-size:10.5px}
+  .wh-cap-metric-row b{font-size:11px}
+  .wh-cap-foot>span{white-space:normal}
+}
+
+body.dark-mode .dash-pager-bar,body.dark-mode .wh-cap-card{background:#111b2e;border-color:#25344b}
+body.dark-mode .dash-pager-info b,body.dark-mode .wh-cap-unit-title,body.dark-mode .wh-donut-center strong{color:#f8fafc}
+body.dark-mode .dash-dot{background:#334155}
+body.dark-mode .dash-dot.active{background:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+body.dark-mode .dash-nav-arrow{background:#16233a;border-color:#2b3e5d;color:#e2e8f0}
+body.dark-mode .dash-nav-arrow:hover:not(:disabled){background:#1f3150;border-color:#38bdf8;color:#fff}
+body.dark-mode .wh-cap-unit-badge{background:#182e4d;color:#7dd3fc}
+body.dark-mode .wh-donut-bg{stroke:#1f2e47}
+body.dark-mode .wh-cap-metric-row{border-bottom-color:#1e2d45}
+@media(max-width:700px){
+  .dash-pager-bar{padding:7px 10px}
+  .dash-pager-info small{display:none}
+  .wh-cap-grid{grid-template-columns:1fr}
+  .wh-donut-wrap{width:96px;height:96px;flex-basis:96px}
+  .wh-donut-svg{width:96px;height:96px}
+  .wh-donut-center strong{font-size:14.5px}
+}
+
 /* Dashboard Compact Fit Styling */
 .dash-wrap{font-size:13px;line-height:1.4}
 .dash-wrap .page-head{margin-bottom:12px;gap:10px}
@@ -1067,6 +1146,28 @@ body {
   }
 }
 
+
+.inout-dash{display:flex;flex-direction:column;gap:10px}
+.inout-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.inout-controls select{padding:5px 9px;border:1px solid #d5deea;border-radius:7px;background:white;color:var(--text);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+body.dark-mode .inout-controls select{background:#16233a;border-color:#2b3e5d;color:#e2e8f0}
+.inout-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:0}
+.inout-kpi{padding:11px 13px;display:flex;flex-direction:column;gap:3px;min-width:0;margin-bottom:0}
+.inout-kpi span{font-size:12px;color:var(--muted)}
+.inout-kpi b{font-size:clamp(16px,1.7vw,21px);font-weight:800;overflow-wrap:anywhere}
+.inout-kpi small{font-size:10.5px;color:var(--muted)}
+.inout-chart-panel{padding:12px 14px;margin-bottom:0}
+.inout-legend{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:11.5px;margin-bottom:6px}
+.inout-legend-items{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.inout-legend-items span{display:flex;align-items:center;gap:6px}
+.inout-legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.inout-chart-scroll{width:100%;overflow-x:auto}
+.inout-chart-scroll svg{display:block;width:100%;min-width:0;max-height:220px;height:205px;overflow:visible}
+.inout-average{text-align:right;font-size:10.5px;color:var(--muted);padding-top:6px}
+.inout-footnote{font-size:10.5px;color:var(--muted);padding:7px 11px;background:white;border:1px solid var(--line);border-radius:8px}
+body.dark-mode .inout-footnote{background:#111b2e}
+.inout-footnote span{color:#35b982}
+@media(max-width:700px){.inout-kpis{grid-template-columns:1fr}.inout-kpi{padding:10px}.inout-legend{justify-content:flex-start}.inout-chart-scroll svg{min-width:520px;height:185px;max-height:195px}.dash-carousel-slide{padding:0}}
 </style>
 </head>
 <body>
@@ -1085,6 +1186,7 @@ body {
   <button data-page="locations"><span class="ico">⌖</span>Gudang & Rack</button>
   <div class="nav-label">TRANSAKSI</div>
   <button data-page="warehouse_spk"><span class="ico">📦</span>WH · SPK & Request</button>
+  <button data-page="purchase_orders"><span class="ico">🧾</span>Purchase Order</button>
   <button data-page="receiving"><span class="ico">⇩</span>Barang Masuk</button>
   <button data-page="issuing"><span class="ico">⇧</span>Barang Keluar</button>
   <button data-page="transfer"><span class="ico">⇄</span>Transfer Rack</button>
@@ -1124,12 +1226,12 @@ const ROLE_PERMISSIONS={
   ADMIN:{
     label:'ADMIN',
     desc:'Akses penuh semua menu, master data, transaksi, SPK, cutting & pengaturan',
-    pages:['dashboard','warehouse_spk','spk','cutting','items','buyers','locations','receiving','issuing','transfer','stock','stockcard','opname','reports','settings']
+    pages:['dashboard','warehouse_spk','spk','cutting','items','buyers','locations','purchase_orders','receiving','issuing','transfer','stock','stockcard','opname','reports','settings']
   },
   GUDANG:{
     label:'GUDANG (WH)',
     desc:'Monitoring SPK & request cutting, barang masuk/keluar, transfer rack, stok, kartu stok & opname',
-    pages:['dashboard','warehouse_spk','items','locations','receiving','issuing','transfer','stock','stockcard','opname','reports']
+    pages:['dashboard','warehouse_spk','items','locations','purchase_orders','receiving','issuing','transfer','stock','stockcard','opname','reports']
   },
   CUTTING_PPIC:{
     label:'CUTTING',
@@ -1138,8 +1240,8 @@ const ROLE_PERMISSIONS={
   },
   VIEWER:{
     label:'VIEWER',
-    desc:'Hanya melihat dashboard, SPK & request warehouse, stok, kartu stok & laporan',
-    pages:['dashboard','warehouse_spk','stock','stockcard','reports']
+    desc:'Melihat dashboard, SPK & request warehouse, Purchase Order (read-only), stok, kartu stok & laporan',
+    pages:['dashboard','warehouse_spk','purchase_orders','stock','stockcard','reports']
   }
 };
 
@@ -1540,14 +1642,37 @@ async function deleteWmsUser(userId){
   }
 }
 
+const DEFAULT_LOC={id:'LOC-001',name:'Gudang Utama',rack:'UMUM',isDefault:true};
+function isDefaultLocation(loc){
+  if(!loc) return false;
+  if(typeof loc==='string') return String(loc).trim().toUpperCase()==='LOC-001';
+  const idStr=String(loc.id||'').trim().toUpperCase();
+  const nameStr=String(loc.name||'').trim().toLowerCase();
+  const rackStr=String(loc.rack||'').trim().toUpperCase();
+  return Boolean(loc.isDefault) || idStr==='LOC-001' || (nameStr==='gudang utama' && rackStr==='UMUM');
+}
+function ensureDefaultLocation(list){
+  const arr=Array.isArray(list)?list.filter(x=>x && typeof x==='object'):[];
+  const idx=arr.findIndex(isDefaultLocation);
+  const defItem={
+    id: idx>=0 && arr[idx].id ? arr[idx].id : 'LOC-001',
+    name:'Gudang Utama',
+    rack:'UMUM',
+    isDefault:true
+  };
+  const others=arr.filter((_,i)=>i!==idx);
+  return [defItem,...others];
+}
 const blank=()=>({
   items:[],
   buyers:[],
-  locations:[{id:'LOC-001',name:'Gudang Utama',rack:'A-01'}],
+  locations:[{...DEFAULT_LOC}],
   transactions:[],
+  purchaseOrders:[],
   opnames:[],
   spks:[],
-  cuttingRequests:[]
+  cuttingRequests:[],
+  warehouseCapacities:{}
 });
 let currentUser=null;
 let db=loadDB(),page=currentUser?getFirstAllowedPage(currentUser):'dashboard',editing=null;
@@ -1571,9 +1696,11 @@ function loadDB(){
   try{
     const parsed=JSON.parse(localStorage.getItem(KEY)||'{}');
     const items=ensureUniqueItemIds(parsed.items);
+    const locations=ensureDefaultLocation(parsed.locations);
     const spks=Array.isArray(parsed.spks)?parsed.spks.map(normalizeSpk):[];
     const cuttingRequests=Array.isArray(parsed.cuttingRequests)?parsed.cuttingRequests.map(normalizeCuttingReq):[];
-    const base={...blank(),...parsed,items,spks,cuttingRequests};
+    const warehouseCapacities=(parsed.warehouseCapacities && typeof parsed.warehouseCapacities==='object' && !Array.isArray(parsed.warehouseCapacities))?parsed.warehouseCapacities:{};
+    const base={...blank(),...parsed,items,locations,spks,cuttingRequests,warehouseCapacities,purchaseOrders:Array.isArray(parsed.purchaseOrders)?parsed.purchaseOrders:[]};
     base.transactions=normalizeTransactionsByItemCode(base.transactions, base.items);
     return base;
   }catch(e){return blank()}
@@ -1809,10 +1936,11 @@ function rebuildStockCache(){
     }
 
     const it = itemById.get(cid);
-    const fallbackLoc = resolveLocIdFast(it?.locId || '');
+    const defaultLocId = locById.has('LOC-001') ? 'LOC-001' : (db.locations[0]?.id || '');
+    const fallbackLoc = resolveLocIdFast(it?.locId || '') || defaultLocId;
     const rMap = rackMapsById.get(cid);
     const addRackDelta = (locRaw, delta) => {
-      const rLoc = resolveLocIdFast(locRaw) || fallbackLoc || '__UNASSIGNED__';
+      const rLoc = resolveLocIdFast(locRaw) || fallbackLoc || defaultLocId || '__UNASSIGNED__';
       rMap.set(rLoc, (rMap.get(rLoc) || 0) + delta);
     };
 
@@ -1826,12 +1954,13 @@ function rebuildStockCache(){
     }
   }
 
+  const defaultLocId = locById.has('LOC-001') ? 'LOC-001' : (db.locations[0]?.id || '');
   const rackRowsById = new Map();
   for (let i = 0; i < db.items.length; i++) {
     const it = db.items[i];
     if (!it) continue;
     const cid = it.id;
-    const fallbackLoc = resolveLocIdFast(it.locId || '');
+    const fallbackLoc = resolveLocIdFast(it.locId || '') || defaultLocId;
     const rMap = rackMapsById.get(cid) || new Map();
     if (rMap.size === 0 && fallbackLoc) {
       rMap.set(fallbackLoc, 0);
@@ -1840,14 +1969,24 @@ function rebuildStockCache(){
     const rows = [];
     rMap.forEach((qtyVal, locKey) => {
       if (!(Math.abs(qtyVal) > 1e-9 || trxCnt === 0)) return;
-      const loc = locById.get(locKey);
+      const resolvedKey = (locKey === '__UNASSIGNED__' && defaultLocId) ? defaultLocId : locKey;
+      const loc = locById.get(resolvedKey) || (defaultLocId ? locById.get(defaultLocId) : null);
       rows.push({
         locId: loc ? loc.id : '',
-        warehouse: loc?.name || (locKey === '__UNASSIGNED__' ? 'Belum Diatur' : '-'),
-        rack: loc?.rack || '-',
+        warehouse: loc?.name || 'Gudang Utama',
+        rack: loc?.rack || 'UMUM',
         qty: Number(qtyVal.toFixed(4))
       });
     });
+    if (rows.length === 0) {
+      const defLoc = defaultLocId ? locById.get(defaultLocId) : null;
+      rows.push({
+        locId: defLoc ? defLoc.id : 'LOC-001',
+        warehouse: defLoc?.name || 'Gudang Utama',
+        rack: defLoc?.rack || 'UMUM',
+        qty: Number((totalsById.get(cid) || 0).toFixed(4))
+      });
+    }
     rackRowsById.set(cid, rows);
   }
 
@@ -2269,6 +2408,7 @@ function render(){
     items:'Master Barang',
     buyers:'Master Buyer',
     locations:'Gudang & Rack',
+    purchase_orders:'Purchase Order',
     receiving:'Barang Masuk',
     issuing:'Barang Keluar',
     transfer:'Transfer Rack',
@@ -2287,6 +2427,7 @@ function render(){
     items:itemsView,
     buyers:buyersView,
     locations:locationsView,
+    purchase_orders:purchaseOrderView,
     receiving:()=>transactionView('IN'),
     issuing:()=>transactionView('OUT'),
     transfer:transferView,
@@ -2303,6 +2444,426 @@ function render(){
     if (prevId) showCard();
   }
   paginateVisibleTables();
+}
+
+let activeDashboardSlide = 0;
+let dashTouchStartX = null;
+let dashTouchStartY = null;
+
+function setDashboardSlide(idx){
+  const clamped = Math.max(0, Math.min(2, Number(idx) || 0));
+  activeDashboardSlide = clamped;
+  const track = document.getElementById('dashCarouselTrack');
+  if(track){
+    track.style.transform = `translateX(-${clamped * (100/3)}%)`;
+  }
+  document.querySelectorAll('.dash-dot').forEach((dot, i) => {
+    const isAct = i === clamped;
+    dot.classList.toggle('active', isAct);
+    dot.setAttribute('aria-selected', isAct ? 'true' : 'false');
+  });
+  const labelEl = document.getElementById('dashSlideLabel');
+  if(labelEl){
+    labelEl.textContent = clamped === 0
+      ? 'Halaman 1 / 3 · Ringkasan Aktivitas & Buyer'
+      : clamped === 1
+        ? 'Halaman 2 / 3 · Kapasitas Warehouse per Satuan'
+        : 'Halaman 3 / 3 · Grafik Barang Masuk & Keluar';
+  }
+  const prevBtn = document.getElementById('dashPrevBtn');
+  const nextBtn = document.getElementById('dashNextBtn');
+  if(prevBtn) prevBtn.disabled = clamped === 0;
+  if(nextBtn) nextBtn.disabled = clamped === 2;
+}
+
+function handleDashTouchStart(ev){
+  if(!ev.touches || ev.touches.length !== 1) return;
+  dashTouchStartX = ev.touches[0].clientX;
+  dashTouchStartY = ev.touches[0].clientY;
+}
+
+function handleDashTouchEnd(ev){
+  if(dashTouchStartX === null || !ev.changedTouches || !ev.changedTouches.length) return;
+  const dx = ev.changedTouches[0].clientX - dashTouchStartX;
+  const dy = ev.changedTouches[0].clientY - dashTouchStartY;
+  dashTouchStartX = null;
+  dashTouchStartY = null;
+  if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.25){
+    if(dx < 0 && activeDashboardSlide < 2) setDashboardSlide(activeDashboardSlide + 1);
+    else if(dx > 0 && activeDashboardSlide > 0) setDashboardSlide(activeDashboardSlide - 1);
+  }
+}
+
+function normalizeUnitKey(rawUnit){
+  const u = String(rawUnit || '').trim().toUpperCase();
+  return u || 'TANPA SATUAN';
+}
+
+function getWarehouseCapacityStatsByUnit(){
+  const cache = ensureStockCache();
+  const capMap = (db.warehouseCapacities && typeof db.warehouseCapacities === 'object') ? db.warehouseCapacities : {};
+  const unitAgg = new Map();
+
+  for(let i = 0; i < db.items.length; i++){
+    const it = db.items[i];
+    if(!it) continue;
+    const unitKey = normalizeUnitKey(it.unit);
+    const curStock = Math.max(0, cache.totalsById.get(it.id) || 0);
+    if(!unitAgg.has(unitKey)){
+      unitAgg.set(unitKey, { unit: unitKey, usedQty: 0, itemCount: 0 });
+    }
+    const entry = unitAgg.get(unitKey);
+    entry.usedQty += curStock;
+    entry.itemCount += 1;
+  }
+
+  Object.keys(capMap).forEach(k => {
+    const uk = normalizeUnitKey(k);
+    if(!unitAgg.has(uk) && num(capMap[k]) > 0){
+      unitAgg.set(uk, { unit: uk, usedQty: 0, itemCount: 0 });
+    }
+  });
+
+  const palette = ['#1677d2', '#16845b', '#0891b2', '#8b5cf6', '#c58a16', '#d97706', '#0d9488'];
+  const list = [...unitAgg.values()].sort((a, b) => b.usedQty - a.usedQty || a.unit.localeCompare(b.unit, 'id'));
+
+  return list.map((row, idx) => {
+    const savedCap = num(capMap[row.unit]);
+    const hasConfiguredCap = savedCap > 0;
+    // Jika kapasitas maks satuan belum diatur, gunakan estimasi acuan agar grafik lingkaran tetap proporsional
+    const effectiveCap = hasConfiguredCap ? savedCap : Math.max(row.usedQty, 1);
+    const rawPct = effectiveCap > 0 ? (row.usedQty / effectiveCap) * 100 : 0;
+    const pctRounded = Math.round(rawPct * 10) / 10;
+    const remainingQty = Math.max(0, effectiveCap - row.usedQty);
+    const overQty = Math.max(0, row.usedQty - effectiveCap);
+
+    let ringColor = palette[idx % palette.length];
+    let statusText = 'NORMAL';
+    let statusCls = 'ok';
+    if(!hasConfiguredCap){
+      statusText = 'BELUM SET MAKS';
+      statusCls = 'info';
+    }else if(rawPct > 100){
+      ringColor = '#d64545';
+      statusText = 'OVER KAPASITAS';
+      statusCls = 'bad';
+    }else if(rawPct >= 85){
+      ringColor = '#c58a16';
+      statusText = 'HAMPIR PENUH';
+      statusCls = 'warn';
+    }
+
+    return {
+      unit: row.unit,
+      usedQty: row.usedQty,
+      itemCount: row.itemCount,
+      savedCap,
+      hasConfiguredCap,
+      effectiveCap,
+      rawPct,
+      pctRounded,
+      remainingQty,
+      overQty,
+      ringColor,
+      statusText,
+      statusCls
+    };
+  });
+}
+
+function openWarehouseCapacityModal(focusUnit=''){
+  const stats = getWarehouseCapacityStatsByUnit();
+  const unitsSet = new Set(stats.map(s => s.unit));
+  ['METER','YARD','PCS','KG','ROLL','CONE','SETS'].forEach(u => unitsSet.add(u));
+  if(focusUnit) unitsSet.add(normalizeUnitKey(focusUnit));
+  const unitList = [...unitsSet].sort((a,b) => a.localeCompare(b,'id'));
+  const capMap = (db.warehouseCapacities && typeof db.warehouseCapacities === 'object') ? db.warehouseCapacities : {};
+
+  const body = `
+    <div class="settings-note" style="margin-bottom:12px">
+      Tentukan <b>Kapasitas Maksimal Warehouse</b> untuk setiap satuan barang (contoh: <b>METER = 100.000</b>, <b>YARD = 100.000</b>). Persentase terpakai pada grafik lingkaran dihitung otomatis: <code>(Stok Terpakai ÷ Kapasitas Maksimal) × 100%</code>.
+    </div>
+    <div class="table-wrap" style="max-height:360px;overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Satuan</th>
+            <th class="num">Stok Terpakai Saat Ini</th>
+            <th style="width:210px">Kapasitas Maksimal Warehouse</th>
+            <th class="num">Persentase Terpakai</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${unitList.map(u => {
+            const st = stats.find(x => x.unit === u);
+            const used = st ? st.usedQty : 0;
+            const cap = num(capMap[u]);
+            const pct = cap > 0 ? ((used / cap) * 100).toFixed(1).replace('.', ',') + '%' : '-';
+            return `<tr ${focusUnit && normalizeUnitKey(focusUnit)===u ? 'style="background:#eef6ff"' : ''}>
+              <td><b>${esc(u)}</b></td>
+              <td class="num">${fmt(used)} ${esc(u)}</td>
+              <td><input type="number" min="0" step="any" class="wh-cap-inp" data-unit="${esc(u)}" value="${cap > 0 ? cap : ''}" placeholder="Contoh: 100000" oninput="previewWhCapRow(this, ${used})"></td>
+              <td class="num"><b class="wh-cap-pct-cell">${pct}</b></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+      <input id="whNewCustomUnit" placeholder="Tambah satuan baru (mis. LUSIN / BOX)..." style="flex:1;min-width:190px;padding:8px 10px;border:1px solid #d7e0ea;border-radius:7px;font:inherit">
+      <input id="whNewCustomCap" type="number" min="0" step="any" placeholder="Kapasitas maks (mis. 50000)" style="width:190px;padding:8px 10px;border:1px solid #d7e0ea;border-radius:7px;font:inherit">
+    </div>`;
+
+  openModal('Atur Kapasitas Maksimal Warehouse per Satuan', body, 'Simpan Kapasitas', () => {
+    const nextMap = { ...(db.warehouseCapacities || {}) };
+    document.querySelectorAll('.wh-cap-inp').forEach(inp => {
+      const u = normalizeUnitKey(inp.dataset.unit);
+      const val = num(inp.value);
+      if(val > 0) nextMap[u] = val;
+      else delete nextMap[u];
+    });
+    const extraUnit = String(document.getElementById('whNewCustomUnit')?.value || '').trim().toUpperCase();
+    const extraCap = num(document.getElementById('whNewCustomCap')?.value);
+    if(extraUnit && extraCap > 0){
+      nextMap[extraUnit] = extraCap;
+    }
+    db.warehouseCapacities = nextMap;
+    activeDashboardSlide = 1;
+    closeModal();
+    saveDB();
+    toast('Kapasitas maksimal warehouse per satuan berhasil disimpan');
+  }, { wide: true });
+
+  if(focusUnit){
+    setTimeout(() => {
+      const targetInp = document.querySelector(`.wh-cap-inp[data-unit="${CSS.escape(normalizeUnitKey(focusUnit))}"]`);
+      if(targetInp){ targetInp.focus(); targetInp.select(); }
+    }, 40);
+  }
+}
+
+function previewWhCapRow(inpEl, usedQty){
+  const cap = num(inpEl.value);
+  const cell = inpEl.closest('tr')?.querySelector('.wh-cap-pct-cell');
+  if(!cell) return;
+  if(cap > 0){
+    const pct = ((num(usedQty) / cap) * 100).toFixed(1).replace('.', ',') + '%';
+    cell.textContent = pct;
+  }else{
+    cell.textContent = '-';
+  }
+}
+
+function renderCombinedMeterYardCard(meterSt, yardSt){
+  const mUsed = meterSt ? meterSt.usedQty : 0;
+  const yUsed = yardSt ? yardSt.usedQty : 0;
+  const totalUsed = mUsed + yUsed;
+
+  const mCap = meterSt && meterSt.hasConfiguredCap ? meterSt.savedCap : 0;
+  const yCap = yardSt && yardSt.hasConfiguredCap ? yardSt.savedCap : 0;
+  const hasAnyCap = (mCap + yCap) > 0;
+  const totalCap = hasAnyCap ? (mCap + yCap) : Math.max(totalUsed, 1);
+
+  const rawPct = totalCap > 0 ? (totalUsed / totalCap) * 100 : 0;
+  const pctDisplay = (Math.round(rawPct * 10) / 10).toFixed(1).replace('.', ',') + '%';
+
+  const r = 44;
+  const C = 2 * Math.PI * r;
+  const totalRatio = Math.min(1, totalUsed / totalCap);
+  const meterRatio = totalUsed > 0 ? totalRatio * (mUsed / totalUsed) : 0;
+  const yardRatio = totalUsed > 0 ? totalRatio * (yUsed / totalUsed) : 0;
+
+  const meterLen = C * meterRatio;
+  const yardLen = C * yardRatio;
+
+  let statusText = 'NORMAL', statusCls = 'ok';
+  if(!hasAnyCap){ statusText = 'BELUM SET MAKS'; statusCls = 'info'; }
+  else if(rawPct > 100){ statusText = 'OVER KAPASITAS'; statusCls = 'bad'; }
+  else if(rawPct >= 85){ statusText = 'HAMPIR PENUH'; statusCls = 'warn'; }
+
+  const overQty = Math.max(0, totalUsed - totalCap);
+  const remQty = Math.max(0, totalCap - totalUsed);
+  const remText = hasAnyCap
+    ? (overQty > 0
+        ? `<span style="color:var(--red)">+${fmt(overQty)} (Over)</span>`
+        : `${fmt(remQty)}`)
+    : '<span class="muted">Klik Atur Maks</span>';
+
+  return `
+    <div class="wh-cap-card wh-cap-combined">
+      <div class="wh-cap-card-head">
+        <div class="wh-cap-unit-title">
+          <span class="wh-cap-unit-badge">METER + YARD</span>
+          <span>Kapasitas Kain (Total Meter + Yard)</span>
+        </div>
+        <span class="pill ${statusCls}">${statusText}</span>
+      </div>
+      <div class="wh-cap-body">
+        <div class="wh-donut-wrap" aria-label="Grafik lingkaran gabungan Meter dan Yard ${pctDisplay}">
+          <svg class="wh-donut-svg" viewBox="0 0 108 108">
+            <circle class="wh-donut-bg" cx="54" cy="54" r="${r}"></circle>
+            <circle class="wh-donut-fg" cx="54" cy="54" r="${r}"
+              stroke="#1677d2"
+              stroke-dasharray="${meterLen.toFixed(2)} ${C.toFixed(2)}"
+              stroke-dashoffset="0"></circle>
+            <circle class="wh-donut-fg" cx="54" cy="54" r="${r}"
+              stroke="#16845b"
+              stroke-dasharray="${yardLen.toFixed(2)} ${C.toFixed(2)}"
+              stroke-dashoffset="${(-meterLen).toFixed(2)}"></circle>
+          </svg>
+          <div class="wh-donut-center">
+            <strong>${pctDisplay}</strong>
+            <small>Terpakai</small>
+          </div>
+        </div>
+        <div class="wh-cap-metrics">
+          <div class="wh-cap-metric-row">
+            <span><i class="wh-legend-dot" style="display:inline-block;background:#1677d2;margin-right:5px"></i>METER</span>
+            <b style="color:#1677d2">${fmt(mUsed)}</b>
+          </div>
+          <div class="wh-cap-metric-row">
+            <span><i class="wh-legend-dot" style="display:inline-block;background:#16845b;margin-right:5px"></i>YARD</span>
+            <b style="color:#16845b">${fmt(yUsed)}</b>
+          </div>
+          <div class="wh-cap-metric-row">
+            <span>Total (Meter + Yard)</span>
+            <b>${fmt(totalUsed)} / ${hasAnyCap ? fmt(totalCap) : '?'}</b>
+          </div>
+          <div class="wh-cap-metric-row">
+            <span>Sisa Ruang</span>
+            <b>${remText}</b>
+          </div>
+        </div>
+      </div>
+      <div class="wh-cap-foot">
+        <span>Total otomatis: ${fmt(mUsed)} + ${fmt(yUsed)} = <b>${fmt(totalUsed)}</b> · ${(meterSt?.itemCount||0)+(yardSt?.itemCount||0)} item kain</span>
+        <div style="display:flex;gap:5px">
+          <button type="button" class="btn small" onclick="openWarehouseCapacityModal('METER')">⚙ Maks Meter</button>
+          <button type="button" class="btn small" onclick="openWarehouseCapacityModal('YARD')">⚙ Maks Yard</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderCombinedPcsSetCard(pcsSt, setSt){
+  const pUsed=pcsSt?.usedQty||0, sUsed=setSt?.usedQty||0;
+  const pCap=pcsSt?.savedCap||0, sCap=setSt?.savedCap||0;
+  const totalUsed=pUsed+sUsed, totalCap=pCap+sCap;
+  const hasAnyCap=totalCap>0;
+  const effectiveCap=hasAnyCap?totalCap:Math.max(totalUsed,1);
+  const rawPct=effectiveCap>0?(totalUsed/effectiveCap)*100:0;
+  const pctDisplay=(Math.round(rawPct*10)/10).toFixed(1).replace('.',',')+'%';
+  const r=44, C=2*Math.PI*r, ratio=Math.min(1,totalUsed/effectiveCap);
+  const pLen=totalUsed>0?C*ratio*(pUsed/totalUsed):0;
+  const sLen=totalUsed>0?C*ratio*(sUsed/totalUsed):0;
+  let statusText='NORMAL',statusCls='ok';
+  if(!hasAnyCap){statusText='BELUM SET MAKS';statusCls='info'}
+  else if(rawPct>100){statusText='OVER KAPASITAS';statusCls='bad'}
+  else if(rawPct>=85){statusText='HAMPIR PENUH';statusCls='warn'}
+  const over=Math.max(0,totalUsed-totalCap), remaining=Math.max(0,totalCap-totalUsed);
+  const remText=!hasAnyCap?'<span class="muted">Klik Atur Maks</span>':(over>0?`<span style="color:var(--red)">+${fmt(over)} (Over)</span>`:fmt(remaining));
+  return `
+    <div class="wh-cap-card wh-cap-combined">
+      <div class="wh-cap-card-head">
+        <div class="wh-cap-unit-title"><span class="wh-cap-unit-badge">PCS + SETS</span><span>Kapasitas Satuan PCS dan SETS</span></div>
+        <span class="pill ${statusCls}">${statusText}</span>
+      </div>
+      <div class="wh-cap-body">
+        <div class="wh-donut-wrap" aria-label="Grafik lingkaran gabungan PCS dan SETS ${pctDisplay}">
+          <svg class="wh-donut-svg" viewBox="0 0 108 108">
+            <circle class="wh-donut-bg" cx="54" cy="54" r="${r}"></circle>
+            <circle class="wh-donut-fg" cx="54" cy="54" r="${r}" stroke="#1677d2" stroke-dasharray="${pLen.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="0"></circle>
+            <circle class="wh-donut-fg" cx="54" cy="54" r="${r}" stroke="#16845b" stroke-dasharray="${sLen.toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-pLen).toFixed(2)}"></circle>
+          </svg>
+          <div class="wh-donut-center"><strong>${pctDisplay}</strong><small>Terpakai</small></div>
+        </div>
+        <div class="wh-cap-metrics">
+          <div class="wh-cap-metric-row"><span><i class="wh-legend-dot" style="display:inline-block;background:#1677d2;margin-right:5px"></i>PCS</span><b style="color:#1677d2">${fmt(pUsed)}</b></div>
+          <div class="wh-cap-metric-row"><span><i class="wh-legend-dot" style="display:inline-block;background:#16845b;margin-right:5px"></i>SETS</span><b style="color:#16845b">${fmt(sUsed)}</b></div>
+          <div class="wh-cap-metric-row"><span>Total (PCS + SETS)</span><b>${fmt(totalUsed)} / ${hasAnyCap?fmt(totalCap):'?'}</b></div>
+          <div class="wh-cap-metric-row"><span>Sisa Ruang</span><b>${remText}</b></div>
+        </div>
+      </div>
+      <div class="wh-cap-foot">
+        <span>Total otomatis: ${fmt(pUsed)} + ${fmt(sUsed)} = <b>${fmt(totalUsed)}</b> · ${(pcsSt?.itemCount||0)+(setSt?.itemCount||0)} item</span>
+        <div style="display:flex;gap:5px"><button type="button" class="btn small" onclick="openWarehouseCapacityModal('PCS')">⚙ Maks PCS</button><button type="button" class="btn small" onclick="openWarehouseCapacityModal('SETS')">⚙ Maks SET</button></div>
+      </div>
+    </div>`;
+}
+
+function renderWarehouseCapacityGridHtml(capStats){
+  const meterSt = capStats.find(s => s.unit === 'METER');
+  const yardSt = capStats.find(s => s.unit === 'YARD');
+  const pcsSt = capStats.find(s => s.unit === 'PCS');
+  const setSt = capStats.find(s => s.unit === 'SETS');
+  const combinedUnits = new Set(['METER','YARD','PCS','SETS']);
+  const otherStats = capStats.filter(s => !combinedUnits.has(s.unit));
+
+  let html = '';
+  if(meterSt || yardSt) html += renderCombinedMeterYardCard(meterSt, yardSt);
+  if(pcsSt || setSt) html += renderCombinedPcsSetCard(pcsSt, setSt);
+  html += otherStats.map(renderWarehouseCapacityDonutCard).join('');
+  return html;
+}
+
+function renderWarehouseCapacityDonutCard(st){
+  const r = 44;
+  const circumference = 2 * Math.PI * r;
+  const clampedPct = Math.max(0, Math.min(100, st.rawPct));
+  const dashOffset = circumference * (1 - clampedPct / 100);
+  const pctDisplay = st.pctRounded.toFixed(1).replace('.', ',') + '%';
+  const capText = st.hasConfiguredCap
+    ? `${fmt(st.savedCap)} ${esc(st.unit)}`
+    : `${fmt(st.usedQty)} ${esc(st.unit)} (Belum diset)`;
+  const remText = st.hasConfiguredCap
+    ? (st.overQty > 0
+        ? `<span style="color:var(--red)">+${fmt(st.overQty)} ${esc(st.unit)} (Over)</span>`
+        : `${fmt(st.remainingQty)} ${esc(st.unit)}`)
+    : '<span class="muted">Klik Atur Maks</span>';
+
+  return `
+    <div class="wh-cap-card">
+      <div class="wh-cap-card-head">
+        <div class="wh-cap-unit-title">
+          <span class="wh-cap-unit-badge">${esc(st.unit)}</span>
+          <span>Kapasitas ${esc(st.unit)}</span>
+        </div>
+        <span class="pill ${st.statusCls}">${esc(st.statusText)}</span>
+      </div>
+      <div class="wh-cap-body">
+        <div class="wh-donut-wrap" aria-label="Grafik lingkaran kapasitas ${esc(st.unit)} ${pctDisplay}">
+          <svg class="wh-donut-svg" viewBox="0 0 108 108">
+            <circle class="wh-donut-bg" cx="54" cy="54" r="${r}"></circle>
+            <circle class="wh-donut-fg" cx="54" cy="54" r="${r}"
+              stroke="${st.ringColor}"
+              stroke-dasharray="${circumference.toFixed(2)}"
+              stroke-dashoffset="${dashOffset.toFixed(2)}"></circle>
+          </svg>
+          <div class="wh-donut-center">
+            <strong>${pctDisplay}</strong>
+            <small>Terpakai</small>
+          </div>
+        </div>
+        <div class="wh-cap-metrics">
+          <div class="wh-cap-metric-row">
+            <span>Stok Terpakai</span>
+            <b style="color:${st.ringColor}">${fmt(st.usedQty)} ${esc(st.unit)}</b>
+          </div>
+          <div class="wh-cap-metric-row">
+            <span>Kapasitas Maks</span>
+            <b>${capText}</b>
+          </div>
+          <div class="wh-cap-metric-row">
+            <span>Sisa Ruang</span>
+            <b>${remText}</b>
+          </div>
+        </div>
+      </div>
+      <div class="wh-cap-foot">
+        <span>${st.itemCount} item master · ${fmt(st.usedQty)} / ${st.hasConfiguredCap ? fmt(st.savedCap) : '?'} ${esc(st.unit)}</span>
+        <button type="button" class="btn small" onclick="openWarehouseCapacityModal('${esc(st.unit)}')">⚙ Atur Maks</button>
+      </div>
+    </div>`;
 }
 
 function dashboardView(){
@@ -2357,14 +2918,251 @@ function dashboardView(){
       <div class="buyer-share-track"><div class="buyer-share-fill" style="width:${Math.max(0,Math.min(100,b.pct))}%;background:${buyerColors[i % buyerColors.length]}"></div></div>
     </div>`).join('');
 
+  const capStats = getWarehouseCapacityStatsByUnit();
+  const configuredCount = capStats.filter(c => c.hasConfiguredCap).length;
+  const avgUtil = configuredCount
+    ? (capStats.filter(c => c.hasConfiguredCap).reduce((a, c) => a + c.rawPct, 0) / configuredCount)
+    : 0;
+  const overCapCount = capStats.filter(c => c.hasConfiguredCap && c.rawPct > 100).length;
+  // Utilisasi keseluruhan: total qty semua satuan dibagi total kapasitas maksimum yang sudah diatur.
+  const totalWarehouseUsed = capStats.reduce((sum, c) => sum + num(c.usedQty), 0);
+  const totalWarehouseCapacity = capStats.reduce((sum, c) => sum + (c.hasConfiguredCap ? num(c.savedCap) : 0), 0);
+  const totalWarehouseUtil = totalWarehouseCapacity > 0
+    ? (totalWarehouseUsed / totalWarehouseCapacity) * 100
+    : null;
+  const unconfiguredUnitCount = capStats.filter(c => !c.hasConfiguredCap).length;
+
+  const slideIndex = Math.max(0, Math.min(2, activeDashboardSlide));
+
   return `<div class="dash-wrap">`+
-  head('Dashboard','Ringkasan aktivitas inventory gudang & SPK produksi')+
-  `<div class="grid">${stat('Total Master Barang',db.items.length,'▤')}${stat('Total Stok',fmt(totalQty),'▣','green')}${stat('SPK Aktif',activeSpk,'✂','orange')}${stat('Item Stok Minimum',low,'⚠','red')}</div>
-  <div class="grid">${stat('Barang Masuk',fmt(ins),'⇩','green')}${stat('Barang Keluar',fmt(outs),'⇧','orange')}${stat('Buyer Terdaftar',db.buyers.length,'♙')}${stat('Lokasi / Rack',db.locations.length,'⌖')}</div>
-  <div class="two"><section class="panel buyer-share-panel"><div class="panel-head"><h3>Persentase Jumlah Material per Buyer</h3><span class="pill info">${totalBuyerMaterials} total material</span></div>${buyerMaterialStats.length?`<div class="buyer-share-list">${buyerBars}</div><div class="legend">Persentase = jumlah master material buyer ÷ seluruh master material × 100%</div>`:'<div class="empty">Belum ada master barang</div>'}</section>
-  <section class="panel attention-panel"><h3>Perlu Perhatian <span class="attention-hint">Stok minimum</span></h3>${lowItems.length?`<div class="attention-window" aria-label="Daftar barang yang perlu perhatian"><div class="attention-track">${[0,1,2,3].map(()=>lowItems.map(({item:x,stock:sv})=>`<div class="attention-item"><span class="attention-icon">⚠</span><b>${esc(x.code)}</b><span class="attention-name">${esc(x.name)}</span><span class="pill bad">${fmt(sv)} ${esc(x.unit)}</span></div>`).join('')).join('')}</div></div>`:'<div class="empty">Tidak ada item di bawah minimum</div>'}</section></div>
-  <section class="panel"><div class="panel-head"><h3>Transaksi Terbaru</h3><button class="btn small" onclick="nav('reports')">Lihat laporan</button></div>${transactionTable(recent)}</section>`+
+  head(
+    'Dashboard',
+    'Ringkasan aktivitas inventory gudang, SPK produksi & kapasitas warehouse'
+  )+
+  `<div class="dash-pager-bar">
+    <div class="dash-pager-info">
+      <b id="dashSlideLabel">${slideIndex === 0 ? 'Halaman 1 / 3 · Ringkasan Aktivitas & Buyer' : slideIndex === 1 ? 'Halaman 2 / 3 · Kapasitas Warehouse per Satuan' : 'Halaman 3 / 3 · Grafik Barang Masuk & Keluar'}</b>
+      <small>Geser layar atau klik titik bullet untuk berpindah halaman</small>
+    </div>
+    <div class="dash-dots" role="tablist" aria-label="Navigasi Halaman Dashboard">
+      <button type="button" role="tab" aria-selected="${slideIndex===0}" title="Halaman 1: Ringkasan Aktivitas" class="dash-dot ${slideIndex===0?'active':''}" onclick="setDashboardSlide(0)"></button>
+      <button type="button" role="tab" aria-selected="${slideIndex===1}" title="Halaman 2: Kapasitas Warehouse per Satuan" class="dash-dot ${slideIndex===1?'active':''}" onclick="setDashboardSlide(1)"></button>
+      <button type="button" role="tab" aria-selected="${slideIndex===2}" title="Halaman 3: Grafik Barang Masuk & Keluar" class="dash-dot ${slideIndex===2?'active':''}" onclick="setDashboardSlide(2)"></button>
+    </div>
+   
+  </div>
+  <div class="dash-carousel-viewport" ontouchstart="handleDashTouchStart(event)" ontouchend="handleDashTouchEnd(event)">
+    <div class="dash-carousel-track" id="dashCarouselTrack" style="transform:translateX(-${slideIndex * (100/3)}%)">
+      <div class="dash-carousel-slide">
+        <div class="grid">${stat('Total Master Barang',db.items.length,'▤')}${stat('Total Stok',fmt(totalQty),'▣','green')}${stat('SPK Aktif',activeSpk,'✂','orange')}${stat('Item Stok Minimum',low,'⚠','red')}</div>
+        <div class="grid">${stat('Barang Masuk',fmt(ins),'⇩','green')}${stat('Barang Keluar',fmt(outs),'⇧','orange')}${stat('Buyer Terdaftar',db.buyers.length,'♙')}${stat('Lokasi / Rack',db.locations.length,'⌖')}</div>
+        <div class="two"><section class="panel buyer-share-panel"><div class="panel-head"><h3>Persentase Jumlah Material per Buyer</h3><span class="pill info">${totalBuyerMaterials} total material</span></div>${buyerMaterialStats.length?`<div class="buyer-share-list">${buyerBars}</div><div class="legend">Persentase = jumlah master material buyer ÷ seluruh master material × 100%</div>`:'<div class="empty">Belum ada master barang</div>'}</section>
+        <section class="panel attention-panel"><h3>Perlu Perhatian <span class="attention-hint">Stok minimum</span></h3>${lowItems.length?`<div class="attention-window" aria-label="Daftar barang yang perlu perhatian"><div class="attention-track">${[0,1,2,3].map(()=>lowItems.map(({item:x,stock:sv})=>`<div class="attention-item"><span class="attention-icon">⚠</span><b>${esc(x.code)}</b><span class="attention-name">${esc(x.name)}</span><span class="pill bad">${fmt(sv)} ${esc(x.unit)}</span></div>`).join('')).join('')}</div></div>`:'<div class="empty">Tidak ada item di bawah minimum</div>'}</section></div>
+        <section class="panel"><div class="panel-head"><h3>Transaksi Terbaru</h3><button class="btn small" onclick="nav('reports')">Lihat laporan</button></div>${transactionTable(recent)}</section>
+      </div>
+      <div class="dash-carousel-slide">
+        <div class="grid">
+          ${stat('Jenis Satuan Terdaftar',capStats.length,'⚖')}
+          ${stat('Satuan Sudah Diatur Maks',`${configuredCount} / ${capStats.length}`,'✓','green')}
+          ${stat('Satuan Over Kapasitas',overCapCount,'⚠','red')}
+          ${stat('Utilisasi Gudang (Total)',totalWarehouseUtil !== null ? totalWarehouseUtil.toFixed(1).replace('.',',')+'%' : '-','▦','green')}
+        </div>
+        <section class="panel">
+          <div class="panel-head">
+            <h3>Grafik Lingkaran Kapasitas Warehouse per Satuan</h3>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <span class="pill info">Rumus: (Stok Terpakai ÷ Kapasitas Maks) × 100%</span>
+              <button type="button" class="btn small primary" onclick="openWarehouseCapacityModal()">⚙ Atur Kapasitas Maksimal</button>
+            </div>
+          </div>
+          ${capStats.length
+            ? `<div class="wh-cap-grid">${renderWarehouseCapacityGridHtml(capStats)}</div>`
+            : `<div class="empty">Belum ada data barang atau kapasitas satuan. Klik <b>⚙ Atur Kapasitas Maksimal</b> untuk menambahkan kapasitas gudang per satuan (mis. METER, YARD, PCS).</div>`
+          }
+          <div class="legend" style="margin-top:10px">
+            
+          </div>
+        </section>
+      </div>
+      <div class="dash-carousel-slide">
+        ${renderInOutMonthlyDashboard(totalQty)}
+      </div>
+    </div>
+  </div>`+
   `</div>`;
+}
+
+let inOutPeriodMode = 'YEAR';
+let inOutSelectedYear = new Date().getFullYear();
+let inOutSelectedMonth = new Date().getMonth();
+
+function setInOutPeriodMode(mode){
+  inOutPeriodMode = mode || 'YEAR';
+  activeDashboardSlide = 2;
+  render();
+}
+function setInOutSelectedYear(yr){
+  inOutSelectedYear = Number(yr) || new Date().getFullYear();
+  activeDashboardSlide = 2;
+  render();
+}
+function setInOutSelectedMonth(mo){
+  inOutSelectedMonth = Number(mo);
+  activeDashboardSlide = 2;
+  render();
+}
+
+function getAvailableTransactionYears(){
+  const curY = new Date().getFullYear();
+  const years = new Set([curY]);
+  (db.transactions || []).forEach(t => {
+    if(!t || !t.date) return;
+    const y = Number(String(t.date).slice(0,4));
+    if(y >= 2000 && y <= 2100) years.add(y);
+  });
+  return [...years].sort((a,b) => b - a);
+}
+
+function renderInOutMonthlyDashboard(currentStock){
+  const yearsList = getAvailableTransactionYears();
+  if(!yearsList.includes(inOutSelectedYear)) inOutSelectedYear = yearsList[0];
+  const monthNames = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const fullMonthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+  let labels = [];
+  let incoming = [];
+  let outgoing = [];
+  let periodTitle = '';
+  let periodBadge = '';
+  let unitDivider = 1;
+  let avgLabel = 'bulan';
+
+  if(inOutPeriodMode === 'MONTH_DAILY'){
+    const yr = inOutSelectedYear;
+    const mo = Math.max(0, Math.min(11, Number(inOutSelectedMonth) || 0));
+    const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+    labels = Array.from({length: daysInMonth}, (_, i) => String(i + 1));
+    incoming = Array(daysInMonth).fill(0);
+    outgoing = Array(daysInMonth).fill(0);
+    (db.transactions || []).forEach(t => {
+      if(!t || !t.date) return;
+      const ds = String(t.date).slice(0,10);
+      const d = new Date(ds + 'T00:00:00');
+      if(Number.isNaN(d.getTime()) || d.getFullYear() !== yr || d.getMonth() !== mo) return;
+      const dayIdx = d.getDate() - 1;
+      if(t.type === 'IN') incoming[dayIdx] += num(t.qty);
+      else if(t.type === 'OUT') outgoing[dayIdx] += num(t.qty);
+    });
+    periodTitle = `Harian · ${fullMonthNames[mo]} ${yr}`;
+    periodBadge = `${monthNames[mo]} ${yr}`;
+    unitDivider = daysInMonth;
+    avgLabel = 'hari';
+  } else if(inOutPeriodMode === 'LAST_6M' || inOutPeriodMode === 'LAST_3M'){
+    const count = inOutPeriodMode === 'LAST_3M' ? 3 : 6;
+    const now = new Date();
+    const buckets = [];
+    for(let i = count - 1; i >= 0; i--){
+      const dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      buckets.push({ y: dt.getFullYear(), m: dt.getMonth(), label: `${monthNames[dt.getMonth()]} '${String(dt.getFullYear()).slice(-2)}` });
+    }
+    labels = buckets.map(b => b.label);
+    incoming = Array(count).fill(0);
+    outgoing = Array(count).fill(0);
+    (db.transactions || []).forEach(t => {
+      if(!t || !t.date) return;
+      const d = new Date(String(t.date).slice(0,10) + 'T00:00:00');
+      if(Number.isNaN(d.getTime())) return;
+      const idx = buckets.findIndex(b => b.y === d.getFullYear() && b.m === d.getMonth());
+      if(idx < 0) return;
+      if(t.type === 'IN') incoming[idx] += num(t.qty);
+      else if(t.type === 'OUT') outgoing[idx] += num(t.qty);
+    });
+    periodTitle = `${count} Bulan Terakhir (${labels[0]} – ${labels[labels.length - 1]})`;
+    periodBadge = `${count} Bulan`;
+    unitDivider = count;
+    avgLabel = 'bulan';
+  } else {
+    const yr = inOutSelectedYear;
+    labels = monthNames.slice();
+    incoming = Array(12).fill(0);
+    outgoing = Array(12).fill(0);
+    (db.transactions || []).forEach(t => {
+      if(!t || !t.date) return;
+      const d = new Date(String(t.date).slice(0,10) + 'T00:00:00');
+      if(Number.isNaN(d.getTime()) || d.getFullYear() !== yr) return;
+      const m = d.getMonth();
+      if(t.type === 'IN') incoming[m] += num(t.qty);
+      else if(t.type === 'OUT') outgoing[m] += num(t.qty);
+    });
+    periodTitle = `Tahunan · Januari–Desember ${yr}`;
+    periodBadge = String(yr);
+    unitDivider = 12;
+    avgLabel = 'bulan';
+  }
+
+  const totalIn = incoming.reduce((a,b)=>a+b,0);
+  const totalOut = outgoing.reduce((a,b)=>a+b,0);
+  const maxVal = Math.max(1,...incoming,...outgoing);
+  const nPts = Math.max(2, labels.length);
+  const chartW=960, chartH=210, left=54, right=16, top=14, bottom=30;
+  const plotW=chartW-left-right, plotH=chartH-top-bottom;
+  const x=i=>left+(plotW/(nPts-1))*i;
+  const y=v=>top+plotH-(v/maxVal)*plotH;
+  const path=arr=>arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const area=(arr)=>path(arr)+` L ${x(nPts-1)},${top+plotH} L ${x(0)},${top+plotH} Z`;
+  const ticks=4;
+  const grid=Array.from({length:ticks+1},(_,i)=>{
+    const val=maxVal*i/ticks, yy=y(val);
+    return `<line x1="${left}" y1="${yy}" x2="${chartW-right}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${left-8}" y="${yy+3.5}" text-anchor="end" fill="var(--muted)" font-size="10.5">${fmt(val)}</text>`;
+  }).join('');
+  const labelStep = labels.length > 16 ? 2 : 1;
+  const xLabels=labels.map((m,i)=>(i % labelStep === 0 || i === labels.length - 1) ? `<text x="${x(i)}" y="${chartH-8}" text-anchor="middle" fill="var(--muted)" font-size="10.5">${esc(m)}</text>` : '').join('');
+  const dotR = labels.length > 16 ? 3.5 : 4.2;
+  const dots=(arr,color)=>arr.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${dotR}" fill="${color}" stroke="white" stroke-width="1.6"><title>${esc(labels[i])}: ${fmt(v)}</title></circle>`).join('');
+  const avgIn=totalIn/unitDivider, avgOut=totalOut/unitDivider;
+
+  const yearOptions = yearsList.map(yr => `<option value="${yr}" ${yr===inOutSelectedYear?'selected':''}>Tahun ${yr}</option>`).join('');
+  const monthOptions = fullMonthNames.map((mn, idx) => `<option value="${idx}" ${idx===inOutSelectedMonth?'selected':''}>${mn}</option>`).join('');
+
+  return `<div class="inout-dash">
+    <div class="panel-head" style="margin-bottom:4px">
+      <div><h3>Grafik Barang Masuk & Keluar</h3><div class="muted" style="font-size:12px">Laporan arus barang · ${esc(periodTitle)}</div></div>
+      <div class="inout-controls">
+        <select aria-label="Pilih mode periode" onchange="setInOutPeriodMode(this.value)">
+          <option value="YEAR" ${inOutPeriodMode==='YEAR'?'selected':''}>Per Tahun (12 Bulan)</option>
+          <option value="LAST_6M" ${inOutPeriodMode==='LAST_6M'?'selected':''}>6 Bulan Terakhir</option>
+          <option value="LAST_3M" ${inOutPeriodMode==='LAST_3M'?'selected':''}>3 Bulan Terakhir</option>
+          <option value="MONTH_DAILY" ${inOutPeriodMode==='MONTH_DAILY'?'selected':''}>Harian per Bulan</option>
+        </select>
+        ${inOutPeriodMode==='MONTH_DAILY' ? `<select aria-label="Pilih bulan" onchange="setInOutSelectedMonth(this.value)">${monthOptions}</select>` : ''}
+        ${(inOutPeriodMode==='YEAR' || inOutPeriodMode==='MONTH_DAILY') ? `<select aria-label="Pilih tahun" onchange="setInOutSelectedYear(this.value)">${yearOptions}</select>` : ''}
+        <span class="pill info">${esc(periodBadge)}</span>
+      </div>
+    </div>
+    <div class="grid inout-kpis">
+      <div class="panel inout-kpi"><span>⇩ Total Barang Masuk</span><b style="color:#20a875">${fmt(totalIn)} unit</b><small>Rata-rata ${fmt(avgIn)} / ${avgLabel}</small></div>
+      <div class="panel inout-kpi"><span>⇧ Total Barang Keluar</span><b style="color:#287eaa">${fmt(totalOut)} unit</b><small>Rata-rata ${fmt(avgOut)} / ${avgLabel}</small></div>
+      <div class="panel inout-kpi"><span>▣ Stok Saat Ini</span><b>${fmt(currentStock)} unit</b><small>Akumulasi stok seluruh material</small></div>
+    </div>
+    <section class="panel inout-chart-panel">
+      <div class="inout-legend">
+        <span class="muted" style="font-size:11px">Periode: <b>${esc(periodTitle)}</b></span>
+        <div class="inout-legend-items">
+          <span><i style="background:#35b982"></i>Barang Masuk (Incoming)</span>
+          <span><i style="background:#347fa8"></i>Barang Keluar (Outgoing)</span>
+        </div>
+      </div>
+      <div class="inout-chart-scroll"><svg viewBox="0 0 ${chartW} ${chartH}" role="img" aria-label="Grafik garis barang masuk dan keluar">
+        <defs><linearGradient id="inArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#35b982" stop-opacity=".22"/><stop offset="100%" stop-color="#35b982" stop-opacity="0"/></linearGradient><linearGradient id="outArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#347fa8" stop-opacity=".18"/><stop offset="100%" stop-color="#347fa8" stop-opacity="0"/></linearGradient></defs>
+        ${grid}<path d="${area(outgoing)}" fill="url(#outArea)"/><path d="${area(incoming)}" fill="url(#inArea)"/>
+        <path d="${path(incoming)}" fill="none" stroke="#35b982" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${path(outgoing)}" fill="none" stroke="#347fa8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        ${dots(incoming,'#35b982')}${dots(outgoing,'#347fa8')}${xLabels}
+      </svg></div>
+      <div class="inout-average">Rata-rata per ${avgLabel}: Masuk ${fmt(avgIn)} · Keluar ${fmt(avgOut)}</div>
+    </section>
+    <div class="inout-footnote"><span>●</span> Data dihitung otomatis dari transaksi barang masuk dan keluar sesuai periode terpilih.</div>
+  </div>`;
 }
 
 /* ==================== MODUL SPK, WARNA, SIZE, BOM & MONITORING ==================== */
@@ -2553,6 +3351,7 @@ function spkView(){
 
 /* ==================== MODUL CUTTING · REQUEST MATERIAL ==================== */
 function cuttingStatusPill(status){
+  if(status==='CLOSE') return '<span class="pill bad">CLOSE</span>';
   if(status==='SELESAI_KELUAR') return '<span class="pill ok">SUDAH KELUAR</span>';
   if(status==='DISETUJUI') return '<span class="pill info">DISETUJUI (SIAP KELUAR)</span>';
   if(status==='DIAJUKAN') return '<span class="pill warn">DIAJUKAN</span>';
@@ -2659,6 +3458,7 @@ function warehouseSpkRequestView(){
           <option value="DIAJUKAN">DIAJUKAN</option>
           <option value="DISETUJUI">DISETUJUI (SIAP KELUAR)</option>
           <option value="SELESAI_KELUAR">SUDAH KELUAR</option>
+          <option value="CLOSE">CLOSE</option>
           <option value="DRAFT">DRAFT</option>
         </select>
       </div>
@@ -2702,7 +3502,8 @@ function warehouseSpkRequestView(){
               <td>${cuttingStatusPill(r.status)}</td>
               <td onclick="event.stopPropagation()">
                 ${canApproveReq && (r.status==='DIAJUKAN' || r.status==='DRAFT')?`<button class="btn small primary" onclick="approveCuttingRequest('${r.id}')">Setujui</button>`:''}
-                ${canProcessIssue && (r.status==='DISETUJUI' || (r.status==='SELESAI_KELUAR' && qRem<=0)) && r.status==='DISETUJUI'?`<button class="btn small success" onclick="openIssueCuttingModal('${r.id}')">Keluarkan</button>`:''}
+                ${canProcessIssue && r.status==='DISETUJUI'?`<button class="btn small success" onclick="openIssueCuttingModal('${r.id}')">Keluarkan</button>`:''}
+                ${canApproveReq && r.status!=='CLOSE' && r.status!=='SELESAI_KELUAR'?`<button class="btn small danger" onclick="closeCuttingRequest('${r.id}')">Tutup Request</button>`:''}
                 <button class="btn small" onclick="openCuttingDetailModal('${r.id}')">Rincian</button>
               </td>
             </tr>`;
@@ -2913,9 +3714,34 @@ function cuttingView(){
   `</div>`;
 }
 
+async function closeCuttingRequest(reqId){
+  const r=(db.cuttingRequests||[]).find(x=>x.id===reqId);
+  if(!r) return toast('Data request tidak ditemukan');
+  if(!(currentUser?.role==='ADMIN' || currentUser?.role==='GUDANG')){
+    return toast('Hanya ADMIN / GUDANG yang dapat menutup request');
+  }
+  if(r.status==='CLOSE') return toast('Request ini sudah berstatus CLOSE');
+  const qReq=getCuttingTotalReq(r);
+  const qOut=getCuttingTotalIssued(r);
+  const qRem=Math.max(0,qReq-qOut);
+  const msg=qRem>0
+    ? `Qty request masih belum terpenuhi (${fmt(qRem)} belum keluar). Tutup request ini dan ubah status menjadi CLOSE?`
+    : 'Tutup request ini dan ubah status menjadi CLOSE?';
+  if(!confirm(msg)) return;
+  r.status='CLOSE';
+  r.closedAt=new Date().toISOString();
+  r.closedBy=currentUser?.username||currentUser?.name||'';
+  saveDB();
+  if(typeof window.flushDBToFirestore==='function') await window.flushDBToFirestore();
+  warehouseSpkSubPage='requests';
+  render();
+  toast(`Request ${r.reqNo} berhasil ditutup. Status: CLOSE`);
+}
+
 function approveCuttingRequest(reqId){
   const r=(db.cuttingRequests||[]).find(x=>x.id===reqId);
   if(!r) return toast('Data request tidak ditemukan');
+  if(r.status==='CLOSE') return toast('Request sudah CLOSE dan tidak dapat disetujui kembali');
   if(r.status==='DISETUJUI' || r.status==='SELESAI_KELUAR') return toast('Request ini sudah disetujui');
   r.status='DISETUJUI';
   r.approvedAt=new Date().toISOString();
@@ -3204,6 +4030,7 @@ function saveCuttingRequestModal(){
 function openIssueCuttingModal(reqId){
   const r=(db.cuttingRequests||[]).find(x=>x.id===reqId);
   if(!r) return toast('Data request tidak ditemukan');
+  if(r.status==='CLOSE') return toast('Request sudah CLOSE, pengeluaran barang tidak dapat diproses');
   if(r.status!=='DISETUJUI' && r.status!=='SELESAI_KELUAR'){
     return toast('Setujui request cutting terlebih dahulu sebelum mengeluarkan barang');
   }
@@ -5349,6 +6176,9 @@ function openMultiReceivingModal(){
 }
 function syncMultiInFromDom(){
   draftMultiIn=draftMultiIn.map(r=>{
+const poComboId='in_po_combo_'+r.tempId;
+    const poVal=wmsCombos[poComboId] ? getComboValue(poComboId) : (r.poId && r.poLineId ? r.poId+'::'+r.poLineId : '');
+    const [poIdVal, poLineIdVal]=String(poVal||'').split('::');
     const comboId='in_combo_'+r.tempId;
     const elItem=document.getElementById('in_item_'+r.tempId);
     const elBuyerHidden=document.getElementById('in_buyer_id_'+r.tempId);
@@ -5366,7 +6196,8 @@ function syncMultiInFromDom(){
       buyerLabel: it ? buyerName(resolvedBuyer) : (elBuyerText ? elBuyerText.value : (r.buyerLabel||'-')),
       locId: elLoc ? elLoc.value : r.locId,
       qty: elQty ? num(elQty.value) : r.qty,
-      note: elNote ? elNote.value : r.note
+      note: elNote ? elNote.value : r.note,
+      poId:r.poId||'', poLineId:r.poLineId||''
     };
   });
 }
@@ -5457,7 +6288,8 @@ function renderMultiReceivingModal(presetDate=null,presetNum=null,presetBuyer=nu
         <thead>
           <tr>
             <th style="width:36px">#</th>
-            <th style="width:100%;min-width:420px">Barang * (Ketik / Dropdown)</th>
+            <th style="min-width:260px">Referensi PO (Ketik / Dropdown)</th>
+            <th style="width:100%;min-width:380px">Barang * (Ketik / Dropdown)</th>
             <th style="width:1%;white-space:nowrap">Buyer (Otomatis Item)</th>
             <th style="width:1%;white-space:nowrap">Gudang / Rack</th>
             <th style="width:88px">Qty Masuk *</th>
@@ -5474,6 +6306,7 @@ function renderMultiReceivingModal(presetDate=null,presetNum=null,presetBuyer=nu
             const buyerCols=Math.max(8, Math.min(28, String(effectiveBuyerText||'-').length + 2));
             return `<tr>
               <td><b>${idx+1}</b></td>
+              <td><div id="in_po_combo_${r.tempId}" style="min-width:250px"></div></td>
               <td><div id="in_combo_${r.tempId}"></div></td>
               <td>
                 <input type="hidden" id="in_buyer_id_${r.tempId}" value="${esc(effectiveBuyer)}">
@@ -5489,13 +6322,21 @@ function renderMultiReceivingModal(presetDate=null,presetNum=null,presetBuyer=nu
         </tbody>
       </table>
     </div>
-    <small class="muted" style="display:block;margin-top:6px">Kolom Buyer terisi otomatis mengikuti item yang dipilih pada Master Barang.</small>
+    <small class="muted" style="display:block;margin-top:6px">Kolom Buyer terisi otomatis mengikuti item yang dipilih pada Master Barang. Qty masuk dapat melebihi sisa/BLC PO jika diperlukan.</small>
   </div>`;
 
   openModal('Multi Input Barang Masuk',body,'Simpan Penerimaan',saveMultiReceivingModal,{wide:true});
 
   const opts=itemComboOptions();
+  const poOpts=poLineComboOptions();
   draftMultiIn.forEach(r=>{
+    const curPoVal=(r.poId && r.poLineId) ? (r.poId+'::'+r.poLineId) : '';
+    mountSearchableCombo('in_po_combo_'+r.tempId, {
+      options:poOpts,
+      value:curPoVal,
+      placeholder:'Ketik No. PO / material...',
+      onChange:val=>onMultiInPoLineChange(r.tempId, val)
+    });
     mountSearchableCombo('in_combo_'+r.tempId, {
       options:opts,
       value:r.itemId,
@@ -5504,6 +6345,7 @@ function renderMultiReceivingModal(presetDate=null,presetNum=null,presetBuyer=nu
     });
   });
 }
+
 function saveMultiReceivingModal(){
   syncMultiInFromDom();
   const dateVal=document.getElementById('inDate')?.value || new Date().toISOString().slice(0,10);
@@ -5514,12 +6356,28 @@ function saveMultiReceivingModal(){
   const validRows=draftMultiIn.filter(r=>r.itemId && num(r.qty)>0);
   if(!validRows.length) return toast('Pilih barang dan isi Qty Masuk lebih dari 0 pada minimal 1 baris');
 
-  const now=Date.now();
+  for(const r of validRows){
+    if(!r.poId || !r.poLineId) continue;
+    const po=db.purchaseOrders.find(p=>p.id===r.poId),ln=po?.lines.find(x=>x.id===r.poLineId),it=itemObj(r.itemId);
+    if(!ln || !it || ln.itemId!==it.id) return toast('Referensi PO tidak valid untuk salah satu item penerimaan');
+  }
+
+ const now=Date.now();
   validRows.forEach((r,i)=>{
     const it=itemObj(r.itemId);
     if(!it) return;
     const chosenBuyer=it.buyerId || r.buyerId || defBuyer || '';
     const chosenLoc=resolveLocId(r.locId || defLoc || it.locId || '');
+
+    // Gabungkan No. PO otomatis ke Keterangan jika memilih Referensi PO
+    const poObj = r.poId ? (db.purchaseOrders||[]).find(p=>p.id===r.poId) : null;
+    const poPrefix = poObj?.number ? `PO: ${poObj.number}` : '';
+    const rawNote = String(r.note||'').trim();
+    const finalNote = poPrefix
+      ? (rawNote && !rawNote.toLowerCase().includes(poObj.number.toLowerCase())
+          ? `${poPrefix} - ${rawNote}`
+          : (rawNote || poPrefix))
+      : rawNote;
 
     db.transactions.push({
       id:id('TRX'),
@@ -5532,7 +6390,8 @@ function saveMultiReceivingModal(){
       qty:num(r.qty),
       unit:it.unit,
       locId:chosenLoc,
-      note:r.note.trim(),
+      note:finalNote,
+      poId:r.poId||'', poLineId:r.poLineId||'',
       created:now+i
     });
 
@@ -5546,6 +6405,118 @@ function saveMultiReceivingModal(){
   toast(`${validRows.length} item barang masuk tersimpan (${docNo})`);
 }
 
+/* ==================== PURCHASE ORDER & LINK BARANG MASUK ==================== */
+function poReceivedQty(po,line){
+  return db.transactions.filter(t=>t.type==='IN' && t.poId===po.id && t.poLineId===line.id).reduce((a,t)=>a+num(t.qty),0);
+}
+function poStatus(po){
+  const total=(po.lines||[]).reduce((a,l)=>a+num(l.qty),0);
+  const received=(po.lines||[]).reduce((a,l)=>a+poReceivedQty(po,l),0);
+  if(received<=0) return 'OPEN';
+  return received>=total-1e-7?'CLOSED':'PARTIAL';
+}
+function poStatusPill(st){return st==='CLOSED'?'<span class="pill ok">CLOSED</span>':st==='PARTIAL'?'<span class="pill warn">PARTIAL</span>':'<span class="pill info">OPEN</span>';}
+function isViewerRole(){
+  return currentUser?.role==='VIEWER';
+}
+function purchaseOrderView(){
+ const canManagePo=!isViewerRole();
+ const rows=[...(db.purchaseOrders||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ const headDesc=canManagePo
+   ? 'Kelola pesanan pembelian material dan pantau penerimaan dari supplier'
+   : 'Lihat daftar pesanan pembelian material & status penerimaan (mode lihat saja · tidak dapat edit/hapus)';
+ const headBtns=canManagePo
+   ? `<button class="btn primary" onclick="openPurchaseOrder()">＋ Buat Purchase Order</button>`
+   : '';
+ return head('Purchase Order',headDesc,headBtns)+
+ `<section class="panel"><div class="toolbar"><input placeholder="Cari No. PO / supplier / barang..." oninput="filterTable('poTable',this.value)"></div><div class="table-wrap"><table id="poTable" data-paginate="15"><thead><tr><th>Tanggal</th><th>No. PO</th><th>Supplier</th><th>Jumlah Item</th><th class="num">Qty Order</th><th class="num">Qty Diterima</th><th class="num">Sisa / BLC</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(po=>{
+   const ordered=(po.lines||[]).reduce((a,l)=>a+num(l.qty),0),received=(po.lines||[]).reduce((a,l)=>a+poReceivedQty(po,l),0),blc=ordered-received,st=poStatus(po);
+   const blcText=blc<-1e-7?`<span style="color:var(--blue);font-weight:700">+${fmt(Math.abs(blc))}</span>`:fmt(blc);
+   const actionBtns=canManagePo
+     ? `<button class="btn small" onclick="viewPurchaseOrder('${po.id}')">Detail</button> <button class="btn small" onclick="openPurchaseOrder('${po.id}')" ${st==='CLOSED'?'disabled':''}>Edit</button> <button class="btn small danger" onclick="deletePurchaseOrder('${po.id}')">Hapus</button>`
+     : `<button class="btn small" onclick="viewPurchaseOrder('${po.id}')">Detail</button>`;
+   return `<tr><td>${esc(po.date||'-')}</td><td><b>${esc(po.number)}</b></td><td>${esc(po.supplier||'-')}</td><td>${(po.lines||[]).length}</td><td class="num">${fmt(ordered)}</td><td class="num">${fmt(received)}</td><td class="num">${blcText}</td><td>${poStatusPill(st)}</td><td>${actionBtns}</td></tr>`;
+ }).join('')||'<tr><td colspan="9" class="empty">Belum ada Purchase Order</td></tr>'}</tbody></table></div></section>`;
+}
+let draftPoLines=[];
+let currentPoEditId='';
+function blankPoLine(){return {id:id('POL'),itemId:'',qty:0,note:''};}
+function mountPoItemCombos(lines){
+  const opts=itemComboOptions();
+  (lines||[]).forEach(l=>{
+    const cid='pol_combo_'+l.id;
+    mountSearchableCombo(cid,{
+      options:opts,
+      value:l.itemId||'',
+      placeholder:'Ketik kode / nama material atau klik panah...',
+      onChange:val=>{
+        const target=draftPoLines.find(x=>x.id===l.id);
+        if(target) target.itemId=val||'';
+      }
+    });
+  });
+}
+function renderPoModalForm(modalTitle, poId, vals, lines){
+  const body=`<div class="form-grid" style="margin-bottom:12px"><div class="field"><label>No. Purchase Order *</label><input id="poNumber" value="${esc(vals.number)}" placeholder="Contoh: PO-2026-001"></div><div class="field"><label>Tanggal *</label><input id="poDate" type="date" value="${esc(vals.date)}"></div><div class="field"><label>Supplier *</label><input id="poSupplier" value="${esc(vals.supplier)}" placeholder="Nama supplier"></div><div class="field"><label>Keterangan</label><input id="poNote" value="${esc(vals.note||'')}"></div></div><div class="sub-card"><div class="sub-card-head"><b>Detail Material PO</b><button type="button" class="btn small primary" onclick="addPoLine()">＋ Tambah Item</button></div><div class="table-wrap" style="background:white"><table class="mini-table"><thead><tr><th style="min-width:320px">Material * (Ketik / Dropdown)</th><th style="width:140px">Qty Order *</th><th>Keterangan</th><th style="width:42px"></th></tr></thead><tbody>${lines.map(l=>`<tr><td><div id="pol_combo_${l.id}" style="min-width:300px"></div></td><td><input id="pol_qty_${l.id}" type="number" min="0.000001" step="any" value="${num(l.qty)}"></td><td><input id="pol_note_${l.id}" value="${esc(l.note||'')}"></td><td><button type="button" class="btn small danger" onclick="removePoLine('${l.id}')">×</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  openModal(modalTitle,body,'Simpan PO',()=>savePurchaseOrder(poId),{wide:true});
+  mountPoItemCombos(lines);
+}
+function openPurchaseOrder(poId=''){
+ if(isViewerRole()) return toast('Role VIEWER hanya dapat melihat data Purchase Order');
+ currentPoEditId=poId||'';
+ const po=(db.purchaseOrders||[]).find(x=>x.id===poId)||{number:'',date:new Date().toISOString().slice(0,10),supplier:'',note:'',lines:[blankPoLine()]};
+ if(poId && (po.lines||[]).some(l=>poReceivedQty(po,l)>0)) return toast('PO yang sudah memiliki penerimaan tidak dapat diedit agar histori penerimaan tetap konsisten.');
+ draftPoLines=(po.lines||[]).map(l=>({...l}));if(!draftPoLines.length)draftPoLines=[blankPoLine()];
+ renderPoModalForm(poId?'Edit Purchase Order':'Buat Purchase Order', poId, {number:po.number,date:po.date,supplier:po.supplier,note:po.note||''}, draftPoLines);
+}
+function syncPoLines(){draftPoLines=draftPoLines.map(l=>{const cid='pol_combo_'+l.id;const itemVal=wmsCombos[cid]?getComboValue(cid):l.itemId;return {...l,itemId:itemVal||'',qty:num(document.getElementById('pol_qty_'+l.id)?.value??l.qty),note:document.getElementById('pol_note_'+l.id)?.value??l.note};});}
+function addPoLine(){syncPoLines();draftPoLines.push(blankPoLine());openPurchaseOrderDraftRefresh();}
+function removePoLine(lineId){syncPoLines();if(draftPoLines.length<=1)return toast('Minimal satu item PO');draftPoLines=draftPoLines.filter(l=>l.id!==lineId);openPurchaseOrderDraftRefresh();}
+function openPurchaseOrderDraftRefresh(){const vals={number:document.getElementById('poNumber')?.value||'',date:document.getElementById('poDate')?.value||'',supplier:document.getElementById('poSupplier')?.value||'',note:document.getElementById('poNote')?.value||''};const current=draftPoLines.map(l=>({...l}));renderPoModalForm(currentPoEditId?'Edit Purchase Order':'Buat Purchase Order', currentPoEditId, vals, current);}
+function savePurchaseOrder(poId){if(isViewerRole()) return toast('Role VIEWER tidak memiliki izin menyimpan atau mengubah Purchase Order');syncPoLines();const number=document.getElementById('poNumber')?.value.trim(),date=document.getElementById('poDate')?.value,supplier=document.getElementById('poSupplier')?.value.trim();const lines=draftPoLines.filter(l=>l.itemId&&l.qty>0);if(!number||!date||!supplier)return toast('No. PO, tanggal, dan supplier wajib diisi');if(!lines.length)return toast('Isi minimal satu material dengan Qty Order lebih dari 0');if((db.purchaseOrders||[]).some(p=>p.number.toLowerCase()===number.toLowerCase()&&p.id!==poId))return toast('Nomor PO sudah digunakan');const obj={id:poId||id('PO'),number,date,supplier,note:document.getElementById('poNote')?.value.trim()||'',lines:lines.map(l=>({id:l.id,itemId:l.itemId,qty:num(l.qty),note:l.note||''}))};db.purchaseOrders=db.purchaseOrders||[];if(poId)db.purchaseOrders=db.purchaseOrders.map(p=>p.id===poId?obj:p);else db.purchaseOrders.push(obj);closeModal();saveDB();toast('Purchase Order berhasil disimpan');}
+function formatPoDetailRemainingCell(remVal){if(remVal>1e-7){return `<span style="color:var(--red);font-weight:700">(${fmt(remVal)})</span>`;}if(remVal<-1e-7){return `<span style="color:var(--blue);font-weight:700">${fmt(Math.abs(remVal))}</span>`;}return `<span>${fmt(0)}</span>`;}function viewPurchaseOrder(poId){const po=db.purchaseOrders.find(p=>p.id===poId);if(!po)return;const lines=po.lines||[];const body=`<div class="settings-note"><b>${esc(po.number)}</b> · ${esc(po.date)} · Supplier: <b>${esc(po.supplier)}</b> · Status: ${poStatusPill(poStatus(po))}<div style="margin-top:8px"><b>Keterangan PO:</b> ${esc(po.note||'-')}</div></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Material</th><th class="num">Qty Order</th><th class="num">Qty Diterima</th><th class="num">Sisa / BLC</th><th>Satuan</th></tr></thead><tbody>${lines.map(l=>{const it=itemObj(l.itemId),rec=poReceivedQty(po,l),blc=num(l.qty)-rec;const blcCell=formatPoDetailRemainingCell(blc);return `<tr><td>${esc(it?.code||'-')} - ${esc(it?.name||'Material tidak ditemukan')}</td><td class="num">${fmt(l.qty)}</td><td class="num">${fmt(rec)}</td><td class="num">${blcCell}</td><td>${esc(it?.unit||'-')}</td></tr>`}).join('')}</tbody></table></div>`;openModal('Detail Purchase Order',body,'Tutup',closeModal,{wide:true,hideCancel:true});}
+function deletePurchaseOrder(poId){if(isViewerRole()) return toast('Role VIEWER tidak memiliki izin menghapus Purchase Order');const po=db.purchaseOrders.find(p=>p.id===poId);if(!po)return;if(db.transactions.some(t=>t.type==='IN'&&t.poId===poId))return toast('PO tidak dapat dihapus karena sudah memiliki penerimaan barang');if(confirm(`Hapus PO ${po.number}?`)){db.purchaseOrders=db.purchaseOrders.filter(p=>p.id!==poId);saveDB();toast('PO dihapus');}}
+function poLineComboOptions(){
+  const opts=[{value:'',label:'Tanpa PO / penerimaan umum',sub:'Input penerimaan stok bebas tanpa referensi PO',searchText:'tanpa po penerimaan umum'}];
+  (db.purchaseOrders||[]).forEach(po=>{
+    (po.lines||[]).forEach(l=>{
+      const it=itemObj(l.itemId);
+      const rec=poReceivedQty(po,l);
+      const blc=num(l.qty)-rec;
+      const blcLabel=blc<-1e-7?`Lebih +${fmt(Math.abs(blc))}`:`Sisa ${fmt(blc)}`;
+      opts.push({
+        value:`${po.id}::${l.id}`,
+        label:`${po.number} · ${it?.code||''} ${it?.name||itemName(l.itemId)} (${blcLabel})`,
+        sub:`Supplier: ${po.supplier||'-'} · Order: ${fmt(l.qty)} · Diterima: ${fmt(rec)} ${it?.unit||''}`,
+        searchText:`${po.number} ${po.supplier||''} ${it?.code||''} ${it?.name||itemName(l.itemId)}`
+      });
+    });
+  });
+  return opts;
+}
+function onMultiInPoLineChange(tempId,value){
+  const row=draftMultiIn.find(r=>r.tempId===tempId);
+  if(!row)return;
+  const [poId,lineId]=String(value||'').split('::');
+  row.poId=poId||'';
+  row.poLineId=lineId||'';
+  if(poId&&lineId){
+    const po=db.purchaseOrders.find(p=>p.id===poId),ln=po?.lines.find(l=>l.id===lineId);
+    if(ln){
+      row.itemId=ln.itemId;
+      const combo='in_combo_'+tempId;
+      setComboValue(combo,ln.itemId,true);
+      const remain=Math.max(0,num(ln.qty)-poReceivedQty(po,ln));
+      const q=document.getElementById('in_qty_'+tempId);
+      if(q){
+        q.removeAttribute('max');
+        q.placeholder=remain>0?'Sisa PO '+fmt(remain):'Bisa melebihi PO';
+        if(!num(q.value) && remain>0) q.value=remain;
+      }
+    }
+  }
+}
+
 function buyersView(){const sortedBuyers=[...db.buyers].sort((a,b)=>String(a.name||a.code||'').localeCompare(String(b.name||b.code||''),'id',{sensitivity:'base'}));return `<div class="master-page">`+head('Master Buyer','Kelola daftar nama buyer untuk item & SPK',`<button class="btn primary" onclick="openBuyer()">＋ Tambah Buyer</button>`)+`<section class="panel"><div class="table-wrap"><table id="buyerTable" data-paginate="15"><thead><tr><th>Nama Buyer</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>${sortedBuyers.map(x=>`<tr><td><b>${esc(x.name||x.code||'-')}</b></td><td>${esc(x.note)}</td><td><button class="btn small" onclick="openBuyer('${x.id}')">Edit</button> <button class="btn small danger" onclick="del('buyers','${x.id}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="3" class="empty">Belum ada Buyer</td></tr>'}</tbody></table></div></section></div>`}
 const CODE39={ '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','$':'nwnwnwnnn','/':'nwnwnnnwn','+':'nwnnnwnwn','%':'nnnwnwnwn','*':'nwnnwnwnn'};
 function barcodeValue(loc){return 'RACK-'+String(loc.rack||'').toUpperCase().replace(/[^A-Z0-9. $/+%-]/g,'-')}
@@ -5554,7 +6525,7 @@ function printRackBarcode(locId){printRackLabels([locId])}
 function printRackLabels(locIds){let locs=locIds.map(id=>db.locations.find(x=>x.id===id)).filter(Boolean);if(!locs.length)return toast('Pilih minimal satu Rack untuk dicetak');let w=window.open('','_blank','width=520,height=650');if(!w)return toast('Izinkan pop-up untuk mencetak label');let labels=locs.map(loc=>`<div class="label"><h2>RACK: ${esc(loc.rack)}</h2>${barcodeSVG(barcodeValue(loc))}</div>`).join('');w.document.write(`<!doctype html><html><head><title>Cetak ${locs.length} Label Rack</title><style>*{box-sizing:border-box}body{font-family:Arial;margin:0}.label{height:55mm;width:95mm;margin:0 auto 5mm;border:1px solid #bbb;padding:7mm 5mm;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always;break-after:page}h2{font-size:17px;margin:0 0 4px}p{margin:3px 0 7px;font-size:12px}svg{width:100%;max-width:82mm;height:30mm}@media print{@page{size:100mm 60mm;margin:2mm}.label{margin:0 auto;border:1px solid #bbb;page-break-after:always;break-after:auto}.label:last-child{page-break-after:auto;break-after:auto}}</style></head><body>${labels}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
 function printSelectedRackLabels(){let ids=[...document.querySelectorAll('.rack-select:checked')].map(x=>x.value);printRackLabels(ids)}
 function toggleAllRackChecks(el){document.querySelectorAll('.rack-select').forEach(x=>x.checked=el.checked)}
-function locationsView(){return head('Gudang & Rack','Pilih satu, beberapa, atau seluruh Rack untuk mencetak label barcode',`<button class="btn primary" onclick="openLocation()">＋ Tambah Lokasi</button>`)+`<section class="panel"><div class="settings-note">Centang Rack yang ingin dicetak, gunakan Cetak Rack Terpilih, atau Cetak Semua Label. Tombol Cetak Label pada setiap baris tetap tersedia untuk mencetak satu Rack.</div><div class="toolbar" style="margin-top:12px"><button class="btn primary" onclick="printSelectedRackLabels()">▣ Cetak Rack Terpilih</button><button class="btn" onclick="printRackLabels(db.locations.map(x=>x.id))">▤ Cetak Semua Label (${db.locations.length})</button></div><div class="table-wrap"><table id="locationTable" data-paginate="15"><thead><tr><th><input type="checkbox" aria-label="Pilih semua Rack" onchange="toggleAllRackChecks(this)"></th><th>Nama Gudang</th><th>Kode Rack</th><th>Barcode Rack</th><th>Jumlah Item</th><th>Aksi</th></tr></thead><tbody>${db.locations.map(x=>`<tr><td><input class="rack-select" type="checkbox" value="${x.id}" aria-label="Pilih Rack ${esc(x.rack)}"></td><td>${esc(x.name)}</td><td><b>${esc(x.rack)}</b></td><td>${barcodeSVG(barcodeValue(x))}</td><td>${db.items.filter(i=>resolveLocId(i.locId)===x.id).length}</td><td><button class="btn small primary" onclick="printRackBarcode('${x.id}')">Cetak Label</button> <button class="btn small" onclick="openLocation('${x.id}')">Edit</button> <button class="btn small danger" onclick="del('locations','${x.id}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada lokasi</td></tr>'}</tbody></table></div></section>`}
+function locationsView(){db.locations=ensureDefaultLocation(db.locations);return head('Gudang & Rack','Pilih satu, beberapa, atau seluruh Rack untuk mencetak label barcode',`<button class="btn primary" onclick="openLocation()">＋ Tambah Lokasi</button>`)+`<section class="panel"><div class="settings-note">Centang Rack yang ingin dicetak, gunakan Cetak Rack Terpilih, atau Cetak Semua Label. Tombol Cetak Label pada setiap baris tetap tersedia untuk mencetak satu Rack. Lokasi <b>Gudang Utama · UMUM</b> merupakan lokasi default sistem dan tidak dapat dihapus.</div><div class="toolbar" style="margin-top:12px"><button class="btn primary" onclick="printSelectedRackLabels()">▣ Cetak Rack Terpilih</button><button class="btn" onclick="printRackLabels(db.locations.map(x=>x.id))">▤ Cetak Semua Label (${db.locations.length})</button></div><div class="table-wrap"><table id="locationTable" data-paginate="15"><thead><tr><th><input type="checkbox" aria-label="Pilih semua Rack" onchange="toggleAllRackChecks(this)"></th><th>Nama Gudang</th><th>Kode Rack</th><th>Barcode Rack</th><th>Jumlah Item</th><th>Aksi</th></tr></thead><tbody>${db.locations.map(x=>{const isDef=isDefaultLocation(x);return `<tr><td><input class="rack-select" type="checkbox" value="${x.id}" aria-label="Pilih Rack ${esc(x.rack)}"></td><td>${esc(x.name)}${isDef?' <span class="pill info" style="margin-left:6px">DEFAULT</span>':''}</td><td><b>${esc(x.rack)}</b></td><td>${barcodeSVG(barcodeValue(x))}</td><td>${db.items.filter(i=>resolveLocId(i.locId)===x.id).length}</td><td><button class="btn small primary" onclick="printRackBarcode('${x.id}')">Cetak Label</button> ${isDef?'<span class="pill" title="Lokasi default tidak dapat diubah atau dihapus">Terkunci</span>':`<button class="btn small" onclick="openLocation('${x.id}')">Edit</button> <button class="btn small danger" onclick="del('locations','${x.id}')">Hapus</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Belum ada lokasi</td></tr>'}</tbody></table></div></section>`}
 
 function transactionView(type){
  const incoming=type==='IN';
@@ -5563,11 +6534,11 @@ function transactionView(type){
    ? `<button class="btn" onclick="downloadTrxImportTemplate('IN')">↓ Template Excel</button><button class="btn success" onclick="openTrxExcelImport('IN')">↑ Import Excel</button><button class="btn primary" onclick="openMultiReceivingModal()">＋ Multi Input Penerimaan</button>`
    : `<button class="btn" onclick="downloadTrxImportTemplate('OUT')">↓ Template Excel</button><button class="btn success" onclick="openTrxExcelImport('OUT')">↑ Import Excel</button><button class="btn success" onclick="openIssueBySpkModal()">✂ Pengeluaran Berdasarkan SPK</button><button class="btn primary" onclick="openIssuePerItemModal()">＋ Multi Input Pengeluaran</button>`;
 
- return `<div class="transaction-page">`+head(
-   incoming?'Barang Masuk':'Barang Keluar',
-   incoming?'Catat penerimaan material dari supplier / makloon secara multi-item':'Catat pengeluaran material berdasarkan SPK produksi atau per item',
-   headBtns
- )+`<section class="panel"><div class="toolbar"><input placeholder="Cari nomor / kode / nama / style / warna..." oninput="filterTable('transTable',this.value)"><input type="date" id="dateFilter" onchange="filterDate('transTable',this.value)"></div><div class="table-wrap"><table id="transTable" data-paginate="15"><thead><tr><th>Tanggal</th><th>No. Transaksi</th><th>Kode Barang</th><th>Nama Barang</th><th>Buyer</th><th class="num">Qty</th><th>Satuan</th><th>Gudang/Rack</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>${arr.map(t=>{const resolvedId=resolveTrxItemId(t);const it=itemObj(resolvedId);return `<tr><td>${esc(t.date)}</td><td>${esc(t.number)}</td><td>${esc(it?.code||t.itemCode||'-')}</td><td>${esc(it?.name||itemName(resolvedId))}</td><td>${esc(buyerName(t.buyerId||it?.buyerId))}</td><td class="num">${fmt(t.qty)}</td><td>${esc(t.unit||it?.unit||'-')}</td><td>${esc(locName(t.locId||it?.locId))}</td><td>${esc(t.note)}</td><td><button class="btn small" onclick="openEditTransaction('${t.id}')">Edit</button> <button class="btn small danger" onclick="deleteTransaction('${t.id}')">Hapus</button></td></tr>`}).join('')||'<tr><td colspan="10" class="empty">Belum ada transaksi</td></tr>'}</tbody></table></div></section></div>`;
+return `<div class="transaction-page">`+head(
+  incoming?'Barang Masuk':'Barang Keluar',
+  incoming?'Catat penerimaan material dari supplier / makloon secara multi-item':'Catat pengeluaran material berdasarkan SPK produksi atau per item',
+  headBtns
+)+`<section class="panel"><div class="toolbar"><input placeholder="Cari nomor / kode / nama / style / warna..." oninput="filterTable('transTable',this.value)"><input type="date" id="dateFilter" onchange="filterDate('transTable',this.value)"></div><div class="table-wrap"><table id="transTable" data-paginate="15"><thead><tr><th>Tanggal</th><th>No. Transaksi</th><th>Kode Barang</th><th>Nama Barang</th><th>Buyer</th><th class="num">Qty</th><th>Satuan</th><th>Gudang/Rack</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>${arr.map(t=>{const resolvedId=resolveTrxItemId(t);const it=itemObj(resolvedId);return `<tr><td>${esc(t.date)}</td><td>${esc(t.number)}</td><td>${esc(it?.code||t.itemCode||'-')}</td><td>${esc(it?.name||itemName(resolvedId))}</td><td>${esc(buyerName(t.buyerId||it?.buyerId))}</td><td class="num">${fmt(t.qty)}</td><td>${esc(t.unit||it?.unit||'-')}</td><td>${esc(locName(t.locId||it?.locId))}</td><td>${esc(t.note)}</td><td><button class="btn small" onclick="openEditTransaction('${t.id}')">Edit</button> <button class="btn small danger" onclick="deleteTransaction('${t.id}')">Hapus</button></td></tr>`}).join('')||'<tr><td colspan="10" class="empty">Belum ada transaksi</td></tr>'}</tbody></table></div></section></div>`;
 }
 
 function transactionTable(arr){return `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>No. Transaksi</th><th>Barang</th><th class="num">Qty</th><th>Satuan</th></tr></thead><tbody>${arr.map(t=>{const resolvedId=resolveTrxItemId(t);const jenisLabel=t.type==='IN'?'MASUK':t.type==='MOVE'?'PINDAH RACK':'KELUAR';const jenisCls=t.type==='IN'?'ok':t.type==='MOVE'?'info':'warn';return `<tr><td>${esc(t.date)}</td><td><span class="pill ${jenisCls}">${jenisLabel}</span></td><td>${esc(t.number)}</td><td>${esc(itemName(resolvedId))}</td><td class="num">${fmt(t.qty)}</td><td>${esc(t.unit||itemObj(resolvedId)?.unit||'-')}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Belum ada transaksi</td></tr>'}</tbody></table></div>`}
@@ -5585,10 +6556,16 @@ function formatRackSummaryCell(itemId,unit=''){
   const racks=rackStockMapOf(itemId).filter(r=>r.qty>0);
   if(!racks.length){
     const fallback=rackStockMapOf(itemId)[0];
-    if(!fallback||fallback.rack==='-')return '<span class="muted">-</span>';
-    return `<span>${esc(fallback.warehouse)} · <b>${esc(fallback.rack)}</b> <span class="pill">0 ${esc(unit)}</span></span>`;
+    const wh=fallback?.warehouse && fallback.warehouse!=='-' ? fallback.warehouse : 'Gudang Utama';
+    const rk=fallback?.rack && fallback.rack!=='-' ? fallback.rack : 'UMUM';
+    return `<span>${esc(wh)} · <b>${esc(rk)}</b> <span class="pill">0 ${esc(unit)}</span></span>`;
   }
-  return racks.map(r=>`<span class="pill info" style="margin:1px 3px 1px 0">${esc(r.rack)}: <b>${fmt(r.qty)}</b> ${esc(unit)}</span>`).join('');
+  return racks.map(r=>{
+    const wh=r.warehouse && r.warehouse!=='-' ? r.warehouse : 'Gudang Utama';
+    const rk=r.rack && r.rack!=='-' ? r.rack : 'UMUM';
+    const label=isDefaultLocation(r.locId) || (wh==='-' && rk==='UMUM') ? `${wh} · ${rk}` : rk;
+    return `<span class="pill info" style="margin:1px 3px 1px 0">${esc(label)}: <b>${fmt(r.qty)}</b> ${esc(unit)}</span>`;
+  }).join('');
 }
 
 function openItemRackDetailModal(itemId, itemCode=''){
@@ -6166,6 +7143,66 @@ async function deleteSelectedStockCardTransactions(){
 }
 function opnameView(){return head('Stok Opname','Bandingkan stok sistem dengan hasil hitung fisik',`<button class="btn primary" onclick="openOpname()">＋ Input Hasil Opname</button>`)+`<section class="panel"><div class="table-wrap"><table id="opnameTable" data-paginate="15"><thead><tr><th>Tanggal</th><th>Kode Barang</th><th>Nama Barang</th><th class="num">Stok Sistem</th><th class="num">Stok Fisik</th><th class="num">Selisih</th><th>Keterangan</th></tr></thead><tbody>${db.opnames.slice().reverse().map(o=>{const resolvedId=resolveTrxItemId(o);return `<tr><td>${esc(o.date)}</td><td>${esc(itemObj(resolvedId)?.code||'-')}</td><td>${esc(itemName(resolvedId))}</td><td class="num">${fmt(o.system)}</td><td class="num">${fmt(o.physical)}</td><td class="num"><b>${fmt(o.diff)}</b></td><td>${esc(o.note)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Belum ada hasil opname</td></tr>'}</tbody></table></div></section>`}
 function reportsView(){return head('Laporan','Ringkasan dan export data transaksi & SPK')+`<div class="grid">${stat('Total Item',db.items.length,'▤')}${stat('Total Qty Stok',fmt(db.items.reduce((a,x)=>a+(ensureStockCache().totalsById.get(x.id)||0),0)),'▣')}${stat('Total SPK',db.spks.length,'✂')}${stat('Transaksi Keluar',db.transactions.filter(t=>t.type==='OUT').length,'⇧')}</div><section class="panel"><h3>Export Laporan</h3><div class="actions"><button class="btn" onclick="exportCSV('stock')">Stok Barang</button><button class="btn" onclick="exportCSV('transactions')">Semua Transaksi</button><button class="btn" onclick="exportCSV('items')">Master Barang</button><button class="btn" onclick="exportCSV('spks')">Rekap Semua SPK & BOM</button><button class="btn" onclick="window.print()">Cetak halaman</button></div></section>`}
+
+function getLocationRepairStats(){
+  const validIds=new Set((db.locations||[]).map(x=>String(x.id||'')));
+  const isBad=v=>{
+    const raw=String(v??'').trim();
+    if(!raw || ['-','--','null','undefined','N/A'].includes(raw.toLowerCase())) return true;
+    const resolved=resolveLocId(raw);
+    return !resolved || !validIds.has(String(resolved));
+  };
+  let itemCount=0, trxLocCount=0, trxFromCount=0;
+  (db.items||[]).forEach(x=>{if(x && isBad(x.locId)) itemCount++;});
+  (db.transactions||[]).forEach(x=>{
+    if(!x)return;
+    if(isBad(x.locId))trxLocCount++;
+    if(x.type==='MOVE' && isBad(x.fromLoc))trxFromCount++;
+  });
+  return {itemCount,trxLocCount,trxFromCount,total:itemCount+trxLocCount+trxFromCount};
+}
+async function repairMissingStockLocations(){
+  const targetId=String(document.getElementById('repairLocationTarget')?.value||'').trim();
+  const target=db.locations.find(x=>String(x.id)===targetId);
+  if(!target)return toast('Pilih lokasi tujuan yang valid');
+  const stats=getLocationRepairStats();
+  if(!stats.total)return toast('Tidak ada lokasi kosong atau tidak valid. Data tidak diubah.');
+  if(!confirm(`Akan memindahkan referensi lokasi yang kosong / "-" / sudah tidak terdaftar ke ${target.name} · ${target.rack}.\n\nMaster barang: ${stats.itemCount}\nTransaksi masuk/keluar/transfer (lokasi): ${stats.trxLocCount}\nAsal transfer: ${stats.trxFromCount}\n\nData transaksi dan jumlah qty tidak diubah. Lanjutkan?`))return;
+  // Simpan cadangan otomatis sebelum perubahan agar pemetaan dapat dipulihkan.
+  try{
+    const backupBlob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(backupBlob);
+    const a=document.createElement('a');
+    a.href=url;a.download='WMS_Backup_Sebelum_Perbaikan_Lokasi_'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }catch(e){console.warn('Backup otomatis tidak dapat diunduh',e);}
+  const validIds=new Set((db.locations||[]).map(x=>String(x.id||'')));
+  const isBad=v=>{
+    const raw=String(v??'').trim();
+    if(!raw || ['-','--','null','undefined','N/A'].includes(raw.toLowerCase()))return true;
+    const resolved=resolveLocId(raw);
+    return !resolved || !validIds.has(String(resolved));
+  };
+  let changed=0;
+  db.items=(db.items||[]).map(x=>{
+    if(x && isBad(x.locId)){changed++;return {...x,locId:target.id};}
+    return x;
+  });
+  db.transactions=(db.transactions||[]).map(x=>{
+    if(!x)return x;
+    let next={...x};
+    if(isBad(x.locId)){next.locId=target.id;changed++;}
+    if(x.type==='MOVE' && isBad(x.fromLoc)){next.fromLoc=target.id;changed++;}
+    return next;
+  });
+  saveDB();
+  let synced=false;
+  if(typeof window.flushDBToFirestore==='function'){
+    try{synced=await window.flushDBToFirestore();}catch(e){console.error(e);}
+  }
+  toast(`Perbaikan selesai: ${changed} referensi lokasi diarahkan ke ${target.name} · ${target.rack}${synced?' dan tersinkron ke Firebase':'. Menunggu sinkronisasi Firebase'}`);
+}
+
 function settingsView(){
   const users=loadWmsUsers();
   const isAdmin=currentUser?.role==='ADMIN';
@@ -6217,7 +7254,16 @@ function settingsView(){
 
   return head('Pengaturan & Backup','Pengelolaan user, hak akses role, data aplikasi & pencadangan')+
   userPanel+
-  `<section class="panel"><h3>Database aplikasi</h3><div class="settings-note">Data disimpan lebih dahulu pada browser/perangkat (localStorage), lalu disinkronkan ke Firebase Firestore. Mencakup Master Barang, Transaksi, Request Cutting, dan SPK BOM. Gunakan Backup JSON secara berkala untuk pengamanan tambahan.</div>
+  `<section class="panel"><h3>Database aplikasi</h3><div class="settings-note">Data disimpan lebih dahulu pada browser/perangkat (localStorage), lalu disinkronkan ke Firebase Firestore. Mencakup Master Barang, Transaksi, Request Cutting, dan SPK BOM. Gunakan Backup JSON secara berkala untuk pengamanan tambahan.</div>${isAdmin?`<div class="sub-card" style="margin-top:12px;border-color:#f2d39a;background:#fffbeb">
+  <div class="sub-card-head"><b>Perbaikan Lokasi Stok Kosong / Tidak Terdaftar</b><span class="pill warn">Perlu pemeriksaan</span></div>
+  <p class="muted" style="margin:4px 0 10px">Fitur ini mengarahkan referensi lokasi yang kosong, berisi "-" atau menunjuk lokasi yang sudah dihapus ke lokasi tujuan. Jumlah stok dan histori transaksi tidak diubah. Lokasi yang masih valid tidak disentuh.</p>
+  <div class="settings-note" style="margin-bottom:10px">Terdeteksi: <b>${getLocationRepairStats().itemCount}</b> master barang · <b>${getLocationRepairStats().trxLocCount}</b> lokasi transaksi · <b>${getLocationRepairStats().trxFromCount}</b> asal transfer.</div>
+  <div class="toolbar" style="align-items:end">
+    <div class="field"><label>Lokasi tujuan (default disarankan)</label><select id="repairLocationTarget">${db.locations.map(l=>`<option value="${esc(l.id)}" ${isDefaultLocation(l)?'selected':''}>${esc(l.name)} · ${esc(l.rack)}${isDefaultLocation(l)?' (Default)':''}</option>`).join('')}</select></div>
+    <button class="btn primary" onclick="repairMissingStockLocations()">Perbaiki Lokasi Stok</button>
+  </div>
+  <small class="muted">Sebelum mengubah data, sistem akan mengunduh Backup JSON otomatis. Setelah itu perubahan disimpan ke perangkat dan disinkronkan ke Firebase.</small>
+</div>`:''}
 <div class="sub-card" style="margin-bottom:12px">
   <div class="sub-card-head">
     <b>Tampilan Tema (Mode Gelap / Terang)</b>
@@ -6263,7 +7309,7 @@ function openItem(itemId=''){
 }
 async function deleteItem(i){if(db.transactions.some(t=>resolveTrxItemId(t)===i))return toast('Tidak dapat menghapus: barang sudah memiliki transaksi');if(confirm('Hapus master barang ini?')){db.items=db.items.filter(x=>x.id!==i);saveDB();if(typeof window.flushDBToFirestore==='function')await window.flushDBToFirestore()}}
 function openBuyer(bid=''){let x=db.buyers.find(i=>i.id===bid)||{code:'',name:'',note:''};openModal(bid?'Edit Buyer':'Tambah Buyer',`<div class="form-grid"><div class="field wide"><label>Nama Buyer *</label><input id="bName" value="${esc(x.name)}" placeholder="Contoh: KURABO"></div><div class="field wide"><label>Keterangan</label><input id="bNote" value="${esc(x.note)}" placeholder="Catatan buyer"></div></div>`,'Simpan Buyer',()=>{const name=bName.value.trim();if(!name)return toast('Nama Buyer wajib diisi');const code=(x.code||'').trim().toUpperCase();let o={id:bid||id('BUY'),code,name,note:bNote.value.trim()};if(bid)db.buyers=db.buyers.map(x=>x.id===bid?o:x);else db.buyers.push(o);closeModal();saveDB();toast('Data Buyer tersimpan')})}
-function openLocation(lid=''){let x=db.locations.find(i=>i.id===lid)||{name:'',rack:''};openModal(lid?'Edit Lokasi':'Tambah Lokasi',`<div class="form-grid"><div class="field"><label>Nama Gudang</label><input id="lName" value="${esc(x.name)}"></div><div class="field"><label>Kode Rack</label><input id="lRack" value="${esc(x.rack)}"></div></div>`,'Simpan Lokasi',()=>{if(!lName.value.trim()||!lRack.value.trim())return toast('Nama gudang dan rack wajib diisi');let o={id:lid||id('LOC'),name:lName.value.trim(),rack:lRack.value.trim()};if(lid)db.locations=db.locations.map(x=>x.id===lid?o:x);else db.locations.push(o);closeModal();saveDB()})}
+function openLocation(lid=''){let x=db.locations.find(i=>i.id===lid)||{name:'',rack:''};if(lid && isDefaultLocation(x))return toast('Gudang Utama (UMUM) adalah lokasi default dan tidak dapat diubah');openModal(lid?'Edit Lokasi':'Tambah Lokasi',`<div class="form-grid"><div class="field"><label>Nama Gudang</label><input id="lName" value="${esc(x.name)}"></div><div class="field"><label>Kode Rack</label><input id="lRack" value="${esc(x.rack)}"></div></div>`,'Simpan Lokasi',()=>{if(!lName.value.trim()||!lRack.value.trim())return toast('Nama gudang dan rack wajib diisi');let o={id:lid||id('LOC'),name:lName.value.trim(),rack:lRack.value.trim()};if(lid)db.locations=db.locations.map(x=>x.id===lid?o:x);else db.locations.push(o);db.locations=ensureDefaultLocation(db.locations);closeModal();saveDB()})}
 
 /* ==================== MULTI INPUT BARANG KELUAR PER ITEM ==================== */
 let draftMultiOut=[];
@@ -6490,6 +7536,15 @@ function applySpkSuggestedQty(){
   }
 }
 
+function locComboOptions(){
+  return db.locations.map(l=>({
+    value:l.id,
+    label:`${l.name} / ${l.rack}`,
+    sub:`Kode Rack: ${l.rack}${isDefaultLocation(l)?' · Default':''}`,
+    searchText:`${l.name} ${l.rack} ${barcodeValue(l)}`
+  }));
+}
+
 function openTransfer(){
   if(!db.items.length) return toast('Master Barang masih kosong');
   const firstItem=db.items[0];
@@ -6498,9 +7553,9 @@ function openTransfer(){
     'Transfer Rack',
     `<div class="form-grid">
       <div class="field"><label>Tanggal *</label><input id="mDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
-      <div class="field"><label>Barang *</label><select id="mItem" onchange="onTransferItemChange()">${itemOptions(firstItem.id)}</select></div>
-      <div class="field"><label>Dari Lokasi (Rak Asal) *</label><select id="mFrom" onchange="updateTransferSourceStock()">${locOptions(defaultLoc)}</select></div>
-      <div class="field"><label>Ke Lokasi (Rak Tujuan) *</label><select id="mTo">${locOptions()}</select></div>
+      <div class="field"><label>Barang * (Ketik / Dropdown)</label><div id="mItemCombo"></div></div>
+      <div class="field"><label>Dari Lokasi (Rak Asal) * (Ketik / Dropdown)</label><div id="mFromCombo"></div></div>
+      <div class="field"><label>Ke Lokasi (Rak Tujuan) * (Ketik / Dropdown)</label><div id="mToCombo"></div></div>
       <div class="field">
         <label>Stok di Rak Asal</label>
         <div style="display:flex;gap:6px;align-items:center">
@@ -6514,7 +7569,7 @@ function openTransfer(){
     </div>`,
     'Simpan Transfer',
     ()=>{
-      let item=itemObj(mItem.value),qty=num(mQty.value),fromLoc=resolveLocId(mFrom.value),toLoc=resolveLocId(mTo.value);
+      let item=itemObj(getComboValue('mItemCombo')),qty=num(mQty.value),fromLoc=resolveLocId(getComboValue('mFromCombo')),toLoc=resolveLocId(getComboValue('mToCombo'));
       if(!item||!toLoc||toLoc===fromLoc)return toast('Pilih barang, rack asal, dan rack tujuan yang berbeda');
       if(qty<=0)return toast('Qty transfer harus lebih dari 0');
       const sourceStock=getSourceRackStock(item.id,fromLoc);
@@ -6541,6 +7596,24 @@ function openTransfer(){
       toast('Transfer rack berhasil disimpan');
     }
   );
+  const locOpts=locComboOptions();
+  mountSearchableCombo('mItemCombo',{
+    options:itemComboOptions(),
+    value:firstItem.id,
+    placeholder:'Ketik kode / nama barang...',
+    onChange:()=>onTransferItemChange()
+  });
+  mountSearchableCombo('mFromCombo',{
+    options:locOpts,
+    value:defaultLoc,
+    placeholder:'Ketik nama gudang / kode rack asal...',
+    onChange:()=>updateTransferSourceStock()
+  });
+  mountSearchableCombo('mToCombo',{
+    options:locOpts,
+    value:'',
+    placeholder:'Ketik nama gudang / kode rack tujuan...'
+  });
   onTransferItemChange();
 }
 
@@ -6558,8 +7631,8 @@ function getSourceRackStock(itemId,locId){
 }
 
 function updateTransferSourceStock(){
-  const itemId=document.getElementById('mItem')?.value;
-  const fromLoc=document.getElementById('mFrom')?.value;
+  const itemId=getComboValue('mItemCombo');
+  const fromLoc=getComboValue('mFromCombo');
   const stockEl=document.getElementById('mFromStock');
   const it=itemObj(itemId);
   const qtyAtRack=getSourceRackStock(itemId,fromLoc);
@@ -6570,23 +7643,26 @@ function updateTransferSourceStock(){
 }
 
 function fillTransferQtyFromSourceStock(){
-  const itemId=document.getElementById('mItem')?.value;
-  const fromLoc=document.getElementById('mFrom')?.value;
+  const itemId=getComboValue('mItemCombo');
+  const fromLoc=getComboValue('mFromCombo');
   const qtyEl=document.getElementById('mQty');
   const qtyAtRack=Math.max(0,getSourceRackStock(itemId,fromLoc));
   if(qtyEl)qtyEl.value=qtyAtRack;
 }
 
 function onTransferItemChange(){
-  const it=itemObj(document.getElementById('mItem')?.value);
+  const it=itemObj(getComboValue('mItemCombo'));
   const unitEl=document.getElementById('mUnit');
-  const fromEl=document.getElementById('mFrom');
-  if(!it) return;
+  if(!it){
+    if(unitEl) unitEl.value='';
+    updateTransferSourceStock();
+    return;
+  }
   if(unitEl) unitEl.value=it.unit||'';
-  if(fromEl){
-    const racks=rackStockMapOf(it.id).filter(r=>r.qty>0 && r.locId);
-    const bestLoc=racks.sort((a,b)=>b.qty-a.qty)[0]?.locId || resolveLocId(it.locId);
-    if(bestLoc) fromEl.value=bestLoc;
+  const racks=rackStockMapOf(it.id).filter(r=>r.qty>0 && r.locId);
+  const bestLoc=racks.sort((a,b)=>b.qty-a.qty)[0]?.locId || resolveLocId(it.locId);
+  if(bestLoc && wmsCombos['mFromCombo']){
+    setComboValue('mFromCombo', bestLoc, false);
   }
   updateTransferSourceStock();
 }
@@ -6635,12 +7711,15 @@ function getStockInRackForOpname(itemId, locId){
   return 0;
 }
 
-function onOpnameItemChange(){
-  const sel=document.getElementById('oItem');
+function onOpnameItemChange(itemId=null){
   const sysEl=document.getElementById('oSystem');
-  if(!sel || !sysEl) return;
-  const val=sel.value;
-  if(!val){ sysEl.value='0'; return; }
+  if(!sysEl) return;
+  const val=itemId!==null ? itemId : (wmsCombos.oItem ? getComboValue('oItem') : '');
+  if(!val){
+    sysEl.value='0';
+    sysEl.dataset.rawStock='0';
+    return;
+  }
   const qty=opnameLocId ? getStockInRackForOpname(val, opnameLocId) : stockOf(val);
   sysEl.value=fmt(qty);
   sysEl.dataset.rawStock=String(qty);
@@ -6679,14 +7758,14 @@ function openOpname(){
         </div>
       </div>
       <div class="field"><label>Tanggal</label><input id="oDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
-      <div class="field"><label>Barang</label><select id="oItem" onchange="onOpnameItemChange()"><option value="">Pilih barang</option>${itemOptions()}</select></div>
+      <div class="field"><label>Barang (Ketik / Dropdown)</label><div id="oItem"></div></div>
       <div class="field"><label>Stok Sistem</label><input id="oSystem" readonly value="0" data-raw-stock="0"></div>
       <div class="field"><label>Stok Fisik *</label><input id="oPhysical" type="number" step="any" value="0"></div>
       <div class="field wide"><label>Keterangan</label><input id="oNote"></div>
     </div>`,
     'Simpan Opname',
     ()=>{
-      let item=itemObj(oItem.value);
+      let item=itemObj(getComboValue('oItem'));
       if(!item)return toast('Pilih barang');
       let system=opnameLocId ? getStockInRackForOpname(item.id, opnameLocId) : stockOf(item.id);
       let physical=num(oPhysical.value),diff=physical-system;
@@ -6706,6 +7785,12 @@ function openOpname(){
       toast('Hasil opname tersimpan. Selisih: '+fmt(diff));
     }
   );
+  mountSearchableCombo('oItem',{
+    options:itemComboOptions(),
+    value:'',
+    placeholder:'Ketik kode / nama barang atau klik panah...',
+    onChange:val=>onOpnameItemChange(val)
+  });
   document.getElementById('oRackScan')?.focus();
 }
 
@@ -6741,12 +7826,18 @@ function scanOpnameRack(scannedValue=null){
   }
   opnameLocId=loc.id;
   const rackItems=getItemsInRackForOpname(loc.id);
-  const sel=document.getElementById('oItem');
-  if(sel){
-    sel.innerHTML='<option value="">Pilih barang pada '+esc(loc.rack)+'</option>'+
-      rackItems.map(i=>`<option value="${i.id}">${esc(i.code)} - ${esc(i.name)} (${fmt(getStockInRackForOpname(i.id,loc.id))} ${esc(i.unit)})</option>`).join('');
-    sel.value='';
-  }
+  const comboOptions=rackItems.map(i=>({
+    value:i.id,
+    label:formatComboItemLabel(i),
+    sub:`Stok Rack ${loc.rack}: ${fmt(getStockInRackForOpname(i.id,loc.id))} ${i.unit||''}`,
+    searchText:`${i.code} ${i.name} ${i.unit||''} ${buyerName(i.buyerId)}`
+  }));
+  mountSearchableCombo('oItem',{
+    options:comboOptions,
+    value:'',
+    placeholder:`Ketik kode / nama barang di Rack ${loc.rack}...`,
+    onChange:val=>onOpnameItemChange(val)
+  });
   const sysEl=document.getElementById('oSystem');
   if(sysEl){ sysEl.value='0'; sysEl.dataset.rawStock='0'; }
   if(statusEl){
@@ -7009,7 +8100,7 @@ async function scanOpnameImageFile(ev){
     toast('Gagal membaca barcode dari gambar: '+(err?.message||'tidak dikenali'));
   }
 }
-async function del(table,i){if(confirm('Hapus data ini?')){db[table]=db[table].filter(x=>x.id!==i);saveDB();if(typeof window.flushDBToFirestore==='function')await window.flushDBToFirestore()}}
+async function del(table,i){if(table==='locations'){const targetLoc=db.locations.find(x=>x.id===i);if(isDefaultLocation(targetLoc)||String(i).trim().toUpperCase()==='LOC-001')return toast('Gudang Utama (UMUM) adalah lokasi default dan tidak dapat dihapus');}if(confirm('Hapus data ini?')){db[table]=db[table].filter(x=>x.id!==i);if(table==='locations')db.locations=ensureDefaultLocation(db.locations);saveDB();if(typeof window.flushDBToFirestore==='function')await window.flushDBToFirestore()}}
 function filterTable(id,q){let v=q.toLowerCase();document.querySelectorAll('#'+id+' tbody tr').forEach(r=>r.dataset.match=String(r.innerText.toLowerCase().includes(v)));paginateTable(id,1)}
 function filterDate(id,v){document.querySelectorAll('#'+id+' tbody tr').forEach(r=>r.dataset.match=String(!v||r.cells[0]?.innerText===v));paginateTable(id,1)}
 function applyStockTableFilters(){
@@ -7042,11 +8133,11 @@ const paginationPages={};
 const paginationSizes={};
 function paginateVisibleTables(){document.querySelectorAll('table[data-paginate]').forEach(t=>paginateTable(t.id||'',paginationPages[t.id||'']||1));}
 function changePageSize(tableId,newSize){const s=Math.max(5,Number(newSize)||15);paginationSizes[tableId]=s;paginateTable(tableId,1);}
-function paginateTable(tableId,page){const table=tableId?document.getElementById(tableId):null;if(!table)return;const rows=[...table.querySelectorAll('tbody tr')];const valid=rows.filter(r=>!r.querySelector('.empty'));const matched=valid.filter(r=>r.dataset.match!=='false');const size=paginationSizes[tableId]||Number(table.dataset.paginate)||15;const total=Math.max(1,Math.ceil(matched.length/size));let current=page||paginationPages[tableId]||1;current=Math.min(Math.max(1,current),total);paginationPages[tableId]=current;rows.forEach(r=>r.style.display='none');if(!valid.length)rows.filter(r=>r.querySelector('.empty')).forEach(r=>r.style.display='');matched.slice((current-1)*size,current*size).forEach(r=>r.style.display='');let pager=table.closest('.table-wrap')?.nextElementSibling;if(!pager||!pager.classList.contains('pagination')){pager=document.createElement('div');pager.className='pagination';table.closest('.table-wrap')?.insertAdjacentElement('afterend',pager)}if(!matched.length){pager.innerHTML='<span class="page-info">Menampilkan 0 item</span>';return}let start=(current-1)*size+1,end=Math.min(current*size,matched.length);let html=`<span class="page-info">Menampilkan ${start}–${end} dari ${matched.length} item</span><label style="display:inline-flex;align-items:center;gap:4px">Baris/hal: <select onchange="changePageSize('${tableId}',this.value)" style="border:1px solid #d5deea;border-radius:6px;padding:3px 6px;font:inherit;color:#334155;background:#fff"><option value="15" ${size===15?'selected':''}>15</option><option value="30" ${size===30?'selected':''}>30</option><option value="50" ${size===50?'selected':''}>50</option><option value="100" ${size===100?'selected':''}>100</option></select></label><button ${current===1?'disabled':''} onclick="paginateTable('${tableId}',${current-1})">‹</button>`;for(let n=Math.max(1,current-2);n<=Math.min(total,current+2);n++)html+=`<button class="${n===current?'active':''}" onclick="paginateTable('${tableId}',${n})">${n}</button>`;html+=`<button ${current===total?'disabled':''} onclick="paginateTable('${tableId}',${current+1})">›</button>`;pager.innerHTML=html;if(tableId==='cardTable'&&typeof updateStockCardSelectedCount==='function')updateStockCardSelectedCount();}
+function paginateTable(tableId,page){const table=tableId?document.getElementById(tableId):null;if(!table)return;const rows=[...table.querySelectorAll('tbody tr')];const valid=rows.filter(r=>!r.querySelector('.empty'));const matched=valid.filter(r=>r.dataset.match!=='false');const size=paginationSizes[tableId]||Number(table.dataset.paginate)||15;const total=Math.max(1,Math.ceil(matched.length/size));let current=page||paginationPages[tableId]||1;current=Math.min(Math.max(1,current),total);paginationPages[tableId]=current;rows.forEach(r=>r.style.display='none');if(!valid.length)rows.filter(r=>r.querySelector('.empty')).forEach(r=>r.style.display='');matched.slice((current-1)*size,current*size).forEach(r=>r.style.display='');let pager=table.closest('.table-wrap')?.nextElementSibling;if(!pager||!pager.classList.contains('pagination')){pager=document.createElement('div');pager.className='pagination';table.closest('.table-wrap')?.insertAdjacentElement('afterend',pager)}if(!matched.length){pager.innerHTML='<span class="page-info">Menampilkan 0 item</span>';return}let start=(current-1)*size+1,end=Math.min(current*size,matched.length);let html=`<span class="page-info">Menampilkan ${start}–${end} dari ${matched.length} item</span><label style="display:inline-flex;align-items:center;gap:4px">Baris/hal: <select onchange="changePageSize('${tableId}',this.value)" style="border:1px solid #d5deea;border-radius:6px;padding:3px 6px;font:inherit;color:#334155;background:#fff"><option value="10" ${size===10?'selected':''}>10</option><option value="15" ${size===15?'selected':''}>15</option><option value="50" ${size===50?'selected':''}>50</option><option value="100" ${size===100?'selected':''}>100</option></select></label><button ${current===1?'disabled':''} onclick="paginateTable('${tableId}',${current-1})">‹</button>`;for(let n=Math.max(1,current-2);n<=Math.min(total,current+2);n++)html+=`<button class="${n===current?'active':''}" onclick="paginateTable('${tableId}',${n})">${n}</button>`;html+=`<button ${current===total?'disabled':''} onclick="paginateTable('${tableId}',${current+1})">›</button>`;pager.innerHTML=html;if(tableId==='cardTable'&&typeof updateStockCardSelectedCount==='function')updateStockCardSelectedCount();}
 function exportCSV(type){let rows=[],name='wms-export.csv';if(type==='stock'){rows=[['Kode Barang','Buyer','Nama Barang','Satuan','Stok','Gudang & Rak (Qty)','Minimum'],...db.items.map(x=>{const rSummary=rackStockMapOf(x.id).filter(r=>r.qty>0).map(r=>`${r.warehouse} · ${r.rack}: ${r.qty} ${x.unit}`).join(' | ');return [x.code,buyerName(x.buyerId),x.name,x.unit,stockOf(x.id),rSummary,x.min]})];name='laporan-stok.csv'}else if(type==='items'){rows=[['Kode','Nama','Buyer','Satuan','Minimum'],...db.items.map(x=>[x.code,x.name,buyerName(x.buyerId),x.unit,x.min])];name='master-barang.csv'}else if(type==='spks'){rows=[['No SPK','No PO','Style','Buyer','Status SPK','Status Pengambilan','Warna','Size','Qty Target','Kode Item','Nama Item','Mode Butuh','Consumption','Allowance (%)','Total Butuh','Satuan']];db.spks.forEach(s=>{const mon=getSpkFulfillmentSummary(s);(s.boms||[]).forEach(b=>{const it=itemObj(b.itemId);const qOrd=getBomTargetQty(s,b.colorId,b.sizeName);const mode=b.reqMode==='MANUAL'?'MANUAL':'AUTO';rows.push([s.spkNo,s.poNo,s.style,buyerName(s.buyerId),s.status,mon.label,getSpkColorName(s,b.colorId),getSpkSizeLabel(b.sizeName),qOrd,it?.code||'',it?.name||'',mode,b.cons,b.allowance,Number(calcBomReq(qOrd,b.cons,b.allowance,b).toFixed(4)),it?.unit||''])})});name='rekap-spk-bom.csv'}else{rows=[['Tanggal','Jenis','Nomor','Kode Barang','Nama Barang','Qty','Satuan','Keterangan'],...db.transactions.map(t=>{const resolvedId=resolveTrxItemId(t);const it=itemObj(resolvedId);return [t.date,t.type,t.number,it?.code||t.itemCode||'',it?.name||itemName(resolvedId),t.qty,t.unit||it?.unit||'',t.note]})];name='transaksi-wms.csv'}let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),name)}
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 function backup(){download(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),'backup-wms-'+new Date().toISOString().slice(0,10)+'.json')}
-function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.items)||!Array.isArray(x.transactions))throw Error();const items=ensureUniqueItemIds(x.items);const spks=Array.isArray(x.spks)?x.spks.map(normalizeSpk):[];const cuttingRequests=Array.isArray(x.cuttingRequests)?x.cuttingRequests.map(normalizeCuttingReq):[];db={...blank(),...x,items,spks,cuttingRequests};db.transactions=normalizeTransactionsByItemCode(db.transactions,db.items);saveDB();toast('Backup semua data berhasil dipulihkan')}catch(err){toast('File backup tidak valid')}finally{e.target.value=''}};r.readAsText(f)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.items)||!Array.isArray(x.transactions))throw Error();const items=ensureUniqueItemIds(x.items);const locations=ensureDefaultLocation(x.locations);const spks=Array.isArray(x.spks)?x.spks.map(normalizeSpk):[];const cuttingRequests=Array.isArray(x.cuttingRequests)?x.cuttingRequests.map(normalizeCuttingReq):[];const warehouseCapacities=(x.warehouseCapacities && typeof x.warehouseCapacities==='object' && !Array.isArray(x.warehouseCapacities))?x.warehouseCapacities:{};db={...blank(),...x,items,locations,spks,cuttingRequests,warehouseCapacities};db.transactions=normalizeTransactionsByItemCode(db.transactions,db.items);saveDB();toast('Backup semua data berhasil dipulihkan')}catch(err){toast('File backup tidak valid')}finally{e.target.value=''}};r.readAsText(f)}
 function restoreTransactionType(e,type){
   const f=e.target.files[0];if(!f)return;
   const label=type==='IN'?'Barang Masuk':'Barang Keluar';
@@ -7300,11 +8391,13 @@ function clearData(){if(confirm('PERINGATAN: seluruh data WMS di browser ini aka
   function hydrateDb(raw) {
     const parsed = raw && typeof raw === "object" ? raw : {};
     const items = ensureUniqueItemIds(parsed.items);
+    const locations = ensureDefaultLocation(parsed.locations);
     const spks = Array.isArray(parsed.spks) ? parsed.spks.map(normalizeSpk) : [];
     const cuttingRequests = Array.isArray(parsed.cuttingRequests)
       ? parsed.cuttingRequests.map(normalizeCuttingReq)
       : [];
-    const hydrated = { ...blank(), ...parsed, items, spks, cuttingRequests };
+    const warehouseCapacities = (parsed.warehouseCapacities && typeof parsed.warehouseCapacities === "object" && !Array.isArray(parsed.warehouseCapacities)) ? parsed.warehouseCapacities : {};
+    const hydrated = { ...blank(), ...parsed, items, locations, spks, cuttingRequests, warehouseCapacities, purchaseOrders:Array.isArray(parsed.purchaseOrders)?parsed.purchaseOrders:[] };
     hydrated.transactions = normalizeTransactionsByItemCode(hydrated.transactions, hydrated.items);
     return hydrated;
   }
