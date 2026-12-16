@@ -6424,7 +6424,7 @@ function purchaseOrderView(){
  const rows=[...(db.purchaseOrders||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const headDesc=canManagePo
    ? 'Kelola pesanan pembelian material dan pantau penerimaan dari supplier'
-   : 'Lihat daftar pesanan pembelian material & status penerimaan (mode lihat saja · tidak dapat edit/hapus)';
+   : 'Lihat daftar pesanan pembelian material & status penerimaan';
  const headBtns=canManagePo
    ? `<button class="btn primary" onclick="openPurchaseOrder()">＋ Buat Purchase Order</button>`
    : '';
