@@ -6410,10 +6410,31 @@ function poReceivedQty(po,line){
   return db.transactions.filter(t=>t.type==='IN' && t.poId===po.id && t.poLineId===line.id).reduce((a,t)=>a+num(t.qty),0);
 }
 function poStatus(po){
-  const total=(po.lines||[]).reduce((a,l)=>a+num(l.qty),0);
-  const received=(po.lines||[]).reduce((a,l)=>a+poReceivedQty(po,l),0);
-  if(received<=0) return 'OPEN';
-  return received>=total-1e-7?'CLOSED':'PARTIAL';
+  // Penentuan status wajib per baris item, bukan dari akumulasi seluruh PO.
+  // Kelebihan qty pada satu item tidak boleh menutupi kekurangan item lain.
+  if(po?.closedManually===true) return 'CLOSED';
+  const lines=po?.lines||[];
+  if(!lines.length) return 'OPEN';
+  const receivedTotal=lines.reduce((sum,line)=>sum+poReceivedQty(po,line),0);
+  if(receivedTotal<=0) return 'OPEN';
+  const hasShortItem=lines.some(line=>
+    poReceivedQty(po,line) < num(line.qty)-1e-7
+  );
+  return hasShortItem?'PARTIAL':'CLOSED';
+}
+function toggleManualClosePurchaseOrder(poId){
+  if(isViewerRole()) return toast('Role VIEWER tidak memiliki izin mengubah status Purchase Order');
+  const po=(db.purchaseOrders||[]).find(p=>p.id===poId);
+  if(!po) return;
+  if(po.closedManually===true){
+    if(!confirm(`Buka kembali PO ${po.number}? PO akan dapat dipilih lagi pada Barang Masuk.`)) return;
+    po.closedManually=false; delete po.closedAt; delete po.closedBy;
+    saveDB(); toast('PO dibuka kembali. Penerimaan Barang Masuk dapat dilakukan lagi.'); return;
+  }
+  const remaining=(po.lines||[]).reduce((sum,line)=>sum+Math.max(0,num(line.qty)-poReceivedQty(po,line)),0);
+  if(!confirm(`Tutup PO ${po.number} secara manual?\n\nPO akan berstatus CLOSED walaupun masih ada qty yang belum diterima (sisa total: ${fmt(remaining)}). PO yang ditutup tidak dapat dipilih untuk penerimaan Barang Masuk.\n\nLanjutkan hanya jika supplier sudah tidak akan mengirim sisa barang.`)) return;
+  po.closedManually=true; po.closedAt=new Date().toISOString(); po.closedBy=currentUser?.username||currentUser?.name||'';
+  saveDB(); toast('PO berhasil ditutup manual. Sisa qty tetap tercatat sebagai belum diterima.');
 }
 function poStatusPill(st){return st==='CLOSED'?'<span class="pill ok">CLOSED</span>':st==='PARTIAL'?'<span class="pill warn">PARTIAL</span>':'<span class="pill info">OPEN</span>';}
 function isViewerRole(){
@@ -6432,8 +6453,13 @@ function purchaseOrderView(){
  `<section class="panel"><div class="toolbar"><input placeholder="Cari No. PO / supplier / barang..." oninput="filterTable('poTable',this.value)"></div><div class="table-wrap"><table id="poTable" data-paginate="15"><thead><tr><th>Tanggal</th><th>No. PO</th><th>Supplier</th><th>Jumlah Item</th><th>Keterangan</th><th class="num">Qty Order</th><th class="num">Qty Diterima</th><th class="num">Sisa / BLC</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(po=>{
    const ordered=(po.lines||[]).reduce((a,l)=>a+num(l.qty),0),received=(po.lines||[]).reduce((a,l)=>a+poReceivedQty(po,l),0),blc=ordered-received,st=poStatus(po);
    const blcText=blc<-1e-7?`<span style="color:var(--blue);font-weight:700">+${fmt(Math.abs(blc))}</span>`:fmt(blc);
+   const closeBtn=canManagePo
+     ? (po.closedManually===true
+        ? `<button class="btn small" onclick="toggleManualClosePurchaseOrder('${po.id}')">Buka Kembali</button>`
+        : (st!=='CLOSED'?`<button class="btn small success" onclick="toggleManualClosePurchaseOrder('${po.id}')">Tutup PO</button>`:''))
+     : '';
    const actionBtns=canManagePo
-     ? `<button class="btn small" onclick="viewPurchaseOrder('${po.id}')">Detail</button> <button class="btn small" onclick="openPurchaseOrder('${po.id}')">Edit</button> <button class="btn small danger" onclick="deletePurchaseOrder('${po.id}')">Hapus</button>`
+     ? `<button class="btn small" onclick="viewPurchaseOrder('${po.id}')">Detail</button> <button class="btn small" onclick="openPurchaseOrder('${po.id}')">Edit</button> ${closeBtn} <button class="btn small danger" onclick="deletePurchaseOrder('${po.id}')">Hapus</button>`
      : `<button class="btn small" onclick="viewPurchaseOrder('${po.id}')">Detail</button>`;
    return `<tr><td>${esc(po.date||'-')}</td><td><b>${esc(po.number)}</b></td><td>${esc(po.supplier||'-')}</td><td>${(po.lines||[]).length}</td><td style="min-width:180px;white-space:normal">${esc(po.note||'-')}</td><td class="num">${fmt(ordered)}</td><td class="num">${fmt(received)}</td><td class="num">${blcText}</td><td>${poStatusPill(st)}</td><td>${actionBtns}</td></tr>`;
  }).join('')||'<tr><td colspan="10" class="empty">Belum ada Purchase Order</td></tr>'}</tbody></table></div></section>`;
@@ -6473,11 +6499,12 @@ function addPoLine(){syncPoLines();draftPoLines.push(blankPoLine());openPurchase
 function removePoLine(lineId){syncPoLines();const po=(db.purchaseOrders||[]).find(p=>p.id===currentPoEditId);const oldLine=po?.lines?.find(l=>l.id===lineId);if(po&&oldLine&&poReceivedQty(po,oldLine)>0)return toast('Item ini sudah memiliki transaksi Barang Masuk, sehingga tidak dapat dihapus.');if(draftPoLines.length<=1)return toast('Minimal satu item PO');draftPoLines=draftPoLines.filter(l=>l.id!==lineId);openPurchaseOrderDraftRefresh();}
 function openPurchaseOrderDraftRefresh(){const vals={number:document.getElementById('poNumber')?.value||'',date:document.getElementById('poDate')?.value||'',supplier:document.getElementById('poSupplier')?.value||'',note:document.getElementById('poNote')?.value||''};const current=draftPoLines.map(l=>({...l}));renderPoModalForm(currentPoEditId?'Edit Purchase Order':'Buat Purchase Order', currentPoEditId, vals, current);}
 function savePurchaseOrder(poId){if(isViewerRole()) return toast('Role VIEWER tidak memiliki izin menyimpan atau mengubah Purchase Order');syncPoLines();const number=document.getElementById('poNumber')?.value.trim(),date=document.getElementById('poDate')?.value,supplier=document.getElementById('poSupplier')?.value.trim();const lines=draftPoLines.filter(l=>l.itemId&&l.qty>0);if(!number||!date||!supplier)return toast('No. PO, tanggal, dan supplier wajib diisi');if(!lines.length)return toast('Isi minimal satu material dengan Qty Order lebih dari 0');const original=(db.purchaseOrders||[]).find(p=>p.id===poId);if(original){for(const oldLine of (original.lines||[])){const received=poReceivedQty(original,oldLine);if(received>0){const edited=lines.find(l=>l.id===oldLine.id);if(!edited)return toast('Item PO yang sudah memiliki transaksi Barang Masuk tidak boleh dihapus.');if(edited.itemId!==oldLine.itemId)return toast('Material pada item yang sudah diterima tidak boleh diganti agar histori Barang Masuk tetap sesuai.');if(num(edited.qty)<received-1e-7)return toast(`Qty Order tidak boleh kurang dari Qty Diterima (${fmt(received)}).`);}}}if((db.purchaseOrders||[]).some(p=>p.number.toLowerCase()===number.toLowerCase()&&p.id!==poId))return toast('Nomor PO sudah digunakan');const obj={id:poId||id('PO'),number,date,supplier,note:document.getElementById('poNote')?.value.trim()||'',lines:lines.map(l=>({id:l.id,itemId:l.itemId,qty:num(l.qty),note:l.note||''}))};db.purchaseOrders=db.purchaseOrders||[];if(poId)db.purchaseOrders=db.purchaseOrders.map(p=>p.id===poId?obj:p);else db.purchaseOrders.push(obj);closeModal();saveDB();toast('Purchase Order berhasil disimpan');}
-function formatPoDetailRemainingCell(remVal){if(remVal>1e-7){return `<span style="color:var(--red);font-weight:700">(${fmt(remVal)})</span>`;}if(remVal<-1e-7){return `<span style="color:var(--blue);font-weight:700">${fmt(Math.abs(remVal))}</span>`;}return `<span>${fmt(0)}</span>`;}function viewPurchaseOrder(poId){const po=db.purchaseOrders.find(p=>p.id===poId);if(!po)return;const lines=po.lines||[];const body=`<div class="settings-note"><b>${esc(po.number)}</b> · ${esc(po.date)} · Supplier: <b>${esc(po.supplier)}</b> · Status: ${poStatusPill(poStatus(po))}<div style="margin-top:8px"><b>Keterangan PO:</b> ${esc(po.note||'-')}</div></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Material</th><th class="num">Qty Order</th><th class="num">Qty Diterima</th><th class="num">Sisa / BLC</th><th>Satuan</th></tr></thead><tbody>${lines.map(l=>{const it=itemObj(l.itemId),rec=poReceivedQty(po,l),blc=num(l.qty)-rec;const blcCell=formatPoDetailRemainingCell(blc);return `<tr><td>${esc(it?.code||'-')} - ${esc(it?.name||'Material tidak ditemukan')}</td><td class="num">${fmt(l.qty)}</td><td class="num">${fmt(rec)}</td><td class="num">${blcCell}</td><td>${esc(it?.unit||'-')}</td></tr>`}).join('')}</tbody></table></div>`;openModal('Detail Purchase Order',body,'Tutup',closeModal,{wide:true,hideCancel:true});}
+function formatPoDetailRemainingCell(remVal){if(remVal>1e-7){return `<span style="color:var(--red);font-weight:700">(${fmt(remVal)})</span>`;}if(remVal<-1e-7){return `<span style="color:var(--blue);font-weight:700">${fmt(Math.abs(remVal))}</span>`;}return `<span>${fmt(0)}</span>`;}function viewPurchaseOrder(poId){const po=db.purchaseOrders.find(p=>p.id===poId);if(!po)return;const lines=po.lines||[];const body=`<div class="settings-note"><b>${esc(po.number)}</b> · ${esc(po.date)} · Supplier: <b>${esc(po.supplier)}</b> · Status: ${poStatusPill(poStatus(po))}${po.closedManually===true?'<div style="margin-top:7px;color:var(--yellow);font-weight:700">PO ditutup manual. Sisa qty tidak lagi menunggu penerimaan.</div>':''}<div style="margin-top:8px"><b>Keterangan PO:</b> ${esc(po.note||'-')}</div></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Material</th><th class="num">Qty Order</th><th class="num">Qty Diterima</th><th class="num">Sisa / BLC</th><th>Satuan</th></tr></thead><tbody>${lines.map(l=>{const it=itemObj(l.itemId),rec=poReceivedQty(po,l),blc=num(l.qty)-rec;const blcCell=formatPoDetailRemainingCell(blc);return `<tr><td>${esc(it?.code||'-')} - ${esc(it?.name||'Material tidak ditemukan')}</td><td class="num">${fmt(l.qty)}</td><td class="num">${fmt(rec)}</td><td class="num">${blcCell}</td><td>${esc(it?.unit||'-')}</td></tr>`}).join('')}</tbody></table></div>`;openModal('Detail Purchase Order',body,'Tutup',closeModal,{wide:true,hideCancel:true});}
 function deletePurchaseOrder(poId){if(isViewerRole()) return toast('Role VIEWER tidak memiliki izin menghapus Purchase Order');const po=db.purchaseOrders.find(p=>p.id===poId);if(!po)return;if(db.transactions.some(t=>t.type==='IN'&&t.poId===poId))return toast('PO tidak dapat dihapus karena sudah memiliki penerimaan barang');if(confirm(`Hapus PO ${po.number}?`)){db.purchaseOrders=db.purchaseOrders.filter(p=>p.id!==poId);saveDB();toast('PO dihapus');}}
 function poLineComboOptions(){
   const opts=[{value:'',label:'Tanpa PO / penerimaan umum',sub:'Input penerimaan stok bebas tanpa referensi PO',searchText:'tanpa po penerimaan umum'}];
   (db.purchaseOrders||[]).forEach(po=>{
+    if(po.closedManually===true) return;
     (po.lines||[]).forEach(l=>{
       const it=itemObj(l.itemId);
       const rec=poReceivedQty(po,l);
