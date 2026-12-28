@@ -1168,6 +1168,17 @@ body.dark-mode .inout-controls select{background:#16233a;border-color:#2b3e5d;co
 body.dark-mode .inout-footnote{background:#111b2e}
 .inout-footnote span{color:#35b982}
 @media(max-width:700px){.inout-kpis{grid-template-columns:1fr}.inout-kpi{padding:10px}.inout-legend{justify-content:flex-start}.inout-chart-scroll svg{min-width:520px;height:185px;max-height:195px}.dash-carousel-slide{padding:0}}
+
+/* Form hitung sementara stok opname */
+.opname-temp-table input{padding:7px 8px;border:1px solid #d7e0ea;border-radius:6px;font:inherit;background:#fff;color:var(--text)}
+.opname-temp-table tfoot th{background:#eef6ff;color:#174a7e;font-weight:800}
+body.dark-mode .opname-temp-table input{background:#0b1220;border-color:#2b3e5d;color:#e2e8f0}
+body.dark-mode .opname-temp-table tfoot th{background:#142b49;color:#bfdbfe}
+
+</style>
+
+<style id="opname-sheet-styles">
+.opname-sheet-wrap{width:100%;overflow-x:auto;padding:4px 0}.opname-sheet{border-collapse:collapse;table-layout:fixed;width:min(100%,560px);min-width:300px;background:var(--panel,#fff);font-size:12px}.opname-sheet th,.opname-sheet td{border:1px solid var(--border,#777);padding:0;height:27px}.opname-sheet thead th{height:25px;background:var(--panel,#fff);padding:0}.opname-sheet thead th:first-child{background:#00e5ed}.opname-sheet thead input{border:0!important;border-radius:0!important;background:transparent!important;width:100%;height:25px;padding:3px 5px;font-size:12px;font-weight:600;color:var(--text,inherit);outline-offset:-2px}.opname-sheet tbody td{width:20%}.opname-sheet tbody input{display:block;width:100%;height:26px;min-width:0;border:0!important;border-radius:0!important;background:transparent!important;padding:2px 4px;text-align:right;font-size:12px;color:var(--text,inherit);box-shadow:none!important}.opname-sheet tbody input:focus{background:rgba(0,210,230,.13)!important;outline:1px solid #00bcd4;outline-offset:-1px}.opname-sheet tfoot th{height:27px;font-weight:700;background:var(--panel,#fff)}.opname-sheet .opname-total-label{text-align:left;padding-left:4px}.opname-sheet tfoot th:not(.opname-total-label){text-align:right;padding:3px 5px;font-variant-numeric:tabular-nums}.opname-sheet col{width:20%}
 </style>
 </head>
 <body>
@@ -4309,7 +4320,7 @@ function openSpkDetailModal(spkId, readOnlyMode=false){
           <tr>
             <th>Warna</th>
             <th>Size</th>
-            <th class="num">Qty Target</th>
+            <th class="num">Qty Order</th>
             <th>Kode Item</th>
             <th>Nama Material / Aksesoris</th>
             <th class="num">Cons / Pcs</th>
@@ -6499,7 +6510,27 @@ function addPoLine(){syncPoLines();draftPoLines.push(blankPoLine());openPurchase
 function removePoLine(lineId){syncPoLines();const po=(db.purchaseOrders||[]).find(p=>p.id===currentPoEditId);const oldLine=po?.lines?.find(l=>l.id===lineId);if(po&&oldLine&&poReceivedQty(po,oldLine)>0)return toast('Item ini sudah memiliki transaksi Barang Masuk, sehingga tidak dapat dihapus.');if(draftPoLines.length<=1)return toast('Minimal satu item PO');draftPoLines=draftPoLines.filter(l=>l.id!==lineId);openPurchaseOrderDraftRefresh();}
 function openPurchaseOrderDraftRefresh(){const vals={number:document.getElementById('poNumber')?.value||'',date:document.getElementById('poDate')?.value||'',supplier:document.getElementById('poSupplier')?.value||'',note:document.getElementById('poNote')?.value||''};const current=draftPoLines.map(l=>({...l}));renderPoModalForm(currentPoEditId?'Edit Purchase Order':'Buat Purchase Order', currentPoEditId, vals, current);}
 function savePurchaseOrder(poId){if(isViewerRole()) return toast('Role VIEWER tidak memiliki izin menyimpan atau mengubah Purchase Order');syncPoLines();const number=document.getElementById('poNumber')?.value.trim(),date=document.getElementById('poDate')?.value,supplier=document.getElementById('poSupplier')?.value.trim();const lines=draftPoLines.filter(l=>l.itemId&&l.qty>0);if(!number||!date||!supplier)return toast('No. PO, tanggal, dan supplier wajib diisi');if(!lines.length)return toast('Isi minimal satu material dengan Qty Order lebih dari 0');const original=(db.purchaseOrders||[]).find(p=>p.id===poId);if(original){for(const oldLine of (original.lines||[])){const received=poReceivedQty(original,oldLine);if(received>0){const edited=lines.find(l=>l.id===oldLine.id);if(!edited)return toast('Item PO yang sudah memiliki transaksi Barang Masuk tidak boleh dihapus.');if(edited.itemId!==oldLine.itemId)return toast('Material pada item yang sudah diterima tidak boleh diganti agar histori Barang Masuk tetap sesuai.');if(num(edited.qty)<received-1e-7)return toast(`Qty Order tidak boleh kurang dari Qty Diterima (${fmt(received)}).`);}}}if((db.purchaseOrders||[]).some(p=>p.number.toLowerCase()===number.toLowerCase()&&p.id!==poId))return toast('Nomor PO sudah digunakan');const obj={id:poId||id('PO'),number,date,supplier,note:document.getElementById('poNote')?.value.trim()||'',lines:lines.map(l=>({id:l.id,itemId:l.itemId,qty:num(l.qty),note:l.note||''}))};db.purchaseOrders=db.purchaseOrders||[];if(poId)db.purchaseOrders=db.purchaseOrders.map(p=>p.id===poId?obj:p);else db.purchaseOrders.push(obj);closeModal();saveDB();toast('Purchase Order berhasil disimpan');}
-function formatPoDetailRemainingCell(remVal){if(remVal>1e-7){return `<span style="color:var(--red);font-weight:700">(${fmt(remVal)})</span>`;}if(remVal<-1e-7){return `<span style="color:var(--blue);font-weight:700">${fmt(Math.abs(remVal))}</span>`;}return `<span>${fmt(0)}</span>`;}function viewPurchaseOrder(poId){const po=db.purchaseOrders.find(p=>p.id===poId);if(!po)return;const lines=po.lines||[];const body=`<div class="settings-note"><b>${esc(po.number)}</b> · ${esc(po.date)} · Supplier: <b>${esc(po.supplier)}</b> · Status: ${poStatusPill(poStatus(po))}${po.closedManually===true?'<div style="margin-top:7px;color:var(--yellow);font-weight:700">PO ditutup manual. Sisa qty tidak lagi menunggu penerimaan.</div>':''}<div style="margin-top:8px"><b>Keterangan PO:</b> ${esc(po.note||'-')}</div></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Material</th><th class="num">Qty Order</th><th class="num">Qty Diterima</th><th class="num">Sisa / BLC</th><th>Satuan</th></tr></thead><tbody>${lines.map(l=>{const it=itemObj(l.itemId),rec=poReceivedQty(po,l),blc=num(l.qty)-rec;const blcCell=formatPoDetailRemainingCell(blc);return `<tr><td>${esc(it?.code||'-')} - ${esc(it?.name||'Material tidak ditemukan')}</td><td class="num">${fmt(l.qty)}</td><td class="num">${fmt(rec)}</td><td class="num">${blcCell}</td><td>${esc(it?.unit||'-')}</td></tr>`}).join('')}</tbody></table></div>`;openModal('Detail Purchase Order',body,'Tutup',closeModal,{wide:true,hideCancel:true});}
+function formatPoDetailRemainingCell(remVal){if(remVal>1e-7){return `<span style="color:var(--red);font-weight:700">(${fmt(remVal)})</span>`;}if(remVal<-1e-7){return `<span style="color:var(--blue);font-weight:700">${fmt(Math.abs(remVal))}</span>`;}return `<span>${fmt(0)}</span>`;}
+function getPurchaseOrderExportData(poId){
+ const po=(db.purchaseOrders||[]).find(p=>p.id===poId);if(!po)return null;
+ const lines=(po.lines||[]).map((l,i)=>{const it=itemObj(l.itemId),received=poReceivedQty(po,l),balance=num(l.qty)-received;return {no:i+1,material:`${it?.code||'-'} - ${it?.name||'Material tidak ditemukan'}`,qtyOrder:num(l.qty),qtyReceived:received,balance,unit:it?.unit||'-',note:l.note||''};});
+ return {po,lines,status:poStatus(po),ordered:lines.reduce((a,x)=>a+x.qtyOrder,0),received:lines.reduce((a,x)=>a+x.qtyReceived,0),balance:lines.reduce((a,x)=>a+x.balance,0)};
+}
+function poExportSafeName(value){return String(value||'PO').replace(/[\\/:*?"<>|]+/g,'_').replace(/\s+/g,'_');}
+function printPurchaseOrderPDF(poId){
+ const d=getPurchaseOrderExportData(poId);if(!d)return toast('Data Purchase Order tidak ditemukan');
+ const w=window.open('','_blank');if(!w)return toast('Popup diblokir browser. Izinkan popup untuk mencetak PDF.');
+ const escP=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const rows=d.lines.map(x=>`<tr><td>${x.no}</td><td>${escP(x.material)}</td><td class="num">${fmt(x.qtyOrder)}</td><td class="num">${fmt(x.qtyReceived)}</td><td class="num ${x.balance>1e-7?'short':x.balance<-1e-7?'over':''}">${x.balance>1e-7?'('+fmt(x.balance)+')':x.balance<-1e-7?'+'+fmt(Math.abs(x.balance)):fmt(0)}</td><td>${escP(x.unit)}</td></tr>`).join('');
+ w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Detail PO ${escP(d.po.number)}</title><style>
+ @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#1f2937;margin:0}h1{font-size:18px;margin:0 0 14px;text-align:center}.meta{width:100%;border-collapse:collapse;margin-bottom:14px}.meta td{padding:5px 7px;border:1px solid #cbd5e1}.meta td:nth-child(odd){font-weight:bold;background:#f1f5f9;width:13%}table.data{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#eef2f7;font-size:10px;text-transform:uppercase}.num{text-align:right;font-variant-numeric:tabular-nums}.short{color:#c62828;font-weight:bold}.over{color:#1565c0;font-weight:bold}tfoot th{background:#f1f5f9}.foot{margin-top:12px;font-size:10px;color:#64748b}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body><h1>DETAIL PURCHASE ORDER</h1><table class="meta"><tr><td>No. PO</td><td>${escP(d.po.number)}</td><td>Tanggal</td><td>${escP(d.po.date)}</td></tr><tr><td>Supplier</td><td>${escP(d.po.supplier)}</td><td>Status</td><td>${escP(d.status)}</td></tr><tr><td>Keterangan</td><td colspan="3">${escP(d.po.note||'-')}</td></tr></table><table class="data"><thead><tr><th>No.</th><th>Material</th><th class="num">Qty Order</th><th class="num">Qty Diterima</th><th class="num">Sisa / BLC</th><th>Satuan</th></tr></thead><tbody>${rows}</tbody></table><div class="foot">Dicetak dari WMS Garment CMT</div><script>window.onload=()=>{window.focus();window.print();};<\/script></body></html>`);
+ w.document.close();
+}
+function viewPurchaseOrder(poId){
+ const d=getPurchaseOrderExportData(poId);if(!d)return;const po=d.po;
+ const body=`<div class="actions" style="justify-content:flex-end;margin-bottom:10px"><button class="btn primary" onclick="printPurchaseOrderPDF('${esc(po.id)}')">▤ Print PDF</button></div><div class="settings-note"><b>${esc(po.number)}</b> · ${esc(po.date)} · Supplier: <b>${esc(po.supplier)}</b> · Status: ${poStatusPill(d.status)}${po.closedManually===true?'<div style="margin-top:7px;color:var(--yellow);font-weight:700">PO ditutup manual. Sisa qty tidak lagi menunggu penerimaan.</div>':''}<div style="margin-top:8px"><b>Keterangan:</b> ${esc(po.note||'-')}</div></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Material</th><th class="num">Qty Order</th><th class="num">Qty Diterima</th><th class="num">Sisa / BLC</th><th>Satuan</th></tr></thead><tbody>${d.lines.map(x=>{const bal=formatPoDetailRemainingCell(x.balance);return `<tr><td>${esc(x.material)}</td><td class="num">${fmt(x.qtyOrder)}</td><td class="num">${fmt(x.qtyReceived)}</td><td class="num">${bal}</td><td>${esc(x.unit)}</td></tr>`}).join('')}</tbody></table></div>`;
+ openModal('Detail Purchase Order',body,'Tutup',closeModal,{wide:true,hideCancel:true});
+}
 function deletePurchaseOrder(poId){if(isViewerRole()) return toast('Role VIEWER tidak memiliki izin menghapus Purchase Order');const po=db.purchaseOrders.find(p=>p.id===poId);if(!po)return;if(db.transactions.some(t=>t.type==='IN'&&t.poId===poId))return toast('PO tidak dapat dihapus karena sudah memiliki penerimaan barang');if(confirm(`Hapus PO ${po.number}?`)){db.purchaseOrders=db.purchaseOrders.filter(p=>p.id!==poId);saveDB();toast('PO dihapus');}}
 function poLineComboOptions(){
   const opts=[{value:'',label:'Tanpa PO / penerimaan umum',sub:'Input penerimaan stok bebas tanpa referensi PO',searchText:'tanpa po penerimaan umum'}];
@@ -6568,7 +6599,7 @@ return `<div class="transaction-page">`+head(
 }
 
 function transactionTable(arr){return `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>No. Transaksi</th><th>Barang</th><th class="num">Qty</th><th>Satuan</th></tr></thead><tbody>${arr.map(t=>{const resolvedId=resolveTrxItemId(t);const jenisLabel=t.type==='IN'?'MASUK':t.type==='MOVE'?'PINDAH RACK':'KELUAR';const jenisCls=t.type==='IN'?'ok':t.type==='MOVE'?'info':'warn';return `<tr><td>${esc(t.date)}</td><td><span class="pill ${jenisCls}">${jenisLabel}</span></td><td>${esc(t.number)}</td><td>${esc(itemName(resolvedId))}</td><td class="num">${fmt(t.qty)}</td><td>${esc(t.unit||itemObj(resolvedId)?.unit||'-')}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Belum ada transaksi</td></tr>'}</tbody></table></div>`}
-function transferView(){return head('Transfer Rack','Pindahkan sejumlah qty item antar rack',`<button class="btn primary" onclick="openTransfer()">＋ Transfer Rack</button>`)+`<section class="panel"><div class="table-wrap"><table id="transferTable" data-paginate="15"><thead><tr><th>Tanggal</th><th>Barang</th><th>Dari</th><th>Ke</th><th class="num">Qty</th><th>Satuan</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>${db.transactions.filter(t=>t.type==='MOVE').sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).map(t=>{const resolvedId=resolveTrxItemId(t);const it=itemObj(resolvedId);return `<tr><td>${esc(t.date)}</td><td>${esc(it?`${it.code} - ${it.name}`:itemName(resolvedId))}</td><td>${esc(locName(t.fromLoc))}</td><td>${esc(locName(t.locId))}</td><td class="num"><b>${fmt(t.qty)}</b></td><td>${esc(t.unit||it?.unit||'-')}</td><td>${esc(t.note)}</td><td><button class="btn small danger" onclick="deleteTransfer('${t.id}')">Hapus</button></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Belum ada transfer</td></tr>'}</tbody></table></div></section>`}
+function transferView(){return head('Transfer Rack','Pindahkan sejumlah qty item antar rack',`<button class="btn primary" onclick="openTransfer()">＋ Transfer Rack</button>`)+`<section class="panel"><div class="table-wrap"><table id="transferTable" data-paginate="15"><thead><tr><th>Tanggal</th><th>Barang</th><th>Dari</th><th>Ke</th><th class="num">Qty</th><th>Satuan</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>${db.transactions.filter(t=>t.type==='MOVE').sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).map(t=>{const resolvedId=resolveTrxItemId(t);const it=itemObj(resolvedId);return `<tr><td>${esc(t.date)}</td><td>${esc(it?`${it.code} - ${it.name}`:itemName(resolvedId))}</td><td>${esc(locName(t.fromLoc))}</td><td>${esc(locName(t.locId))}</td><td class="num"><b>${fmt(t.qty)}</b></td><td>${esc(t.unit||it?.unit||'-')}</td><td>${esc(t.note)}</td><td><button class="btn small" onclick="openEditTransfer('${t.id}')">Edit</button> <button class="btn small danger" onclick="deleteTransfer('${t.id}')">Hapus</button></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Belum ada transfer</td></tr>'}</tbody></table></div></section>`}
 function rackStockMapOf(itemId){
   const cache = ensureStockCache();
   const item = itemObj(itemId);
@@ -7167,7 +7198,13 @@ async function deleteSelectedStockCardTransactions(){
     toast(`${targets.length} transaksi (${activeItem.code}) berhasil dihapus dari perangkat`);
   }
 }
-function opnameView(){return head('Stok Opname','Bandingkan stok sistem dengan hasil hitung fisik',`<button class="btn primary" onclick="openOpname()">＋ Input Hasil Opname</button>`)+`<section class="panel"><div class="table-wrap"><table id="opnameTable" data-paginate="15"><thead><tr><th>Tanggal</th><th>Kode Barang</th><th>Nama Barang</th><th class="num">Stok Sistem</th><th class="num">Stok Fisik</th><th class="num">Selisih</th><th>Keterangan</th></tr></thead><tbody>${db.opnames.slice().reverse().map(o=>{const resolvedId=resolveTrxItemId(o);return `<tr><td>${esc(o.date)}</td><td>${esc(itemObj(resolvedId)?.code||'-')}</td><td>${esc(itemName(resolvedId))}</td><td class="num">${fmt(o.system)}</td><td class="num">${fmt(o.physical)}</td><td class="num"><b>${fmt(o.diff)}</b></td><td>${esc(o.note)}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Belum ada hasil opname</td></tr>'}</tbody></table></div></section>`}
+function opnameView(){return head('Stok Opname','Hasil opname otomatis menyesuaikan stok barang dan saldo rack',`<button class="btn" onclick="toggleOpnameTempForm()">＋ Form Hitung Sementara</button><button class="btn primary" onclick="openOpname()">＋ Input Hasil Opname</button>`)+`<section class="panel hidden" id="opnameTempPanel"><div class="panel-head"><div><h3>Form Hitung Sementara</h3><small class="muted">Data hanya sementara dan tidak mengubah stok / Firestore.</small></div><div class="actions"><button class="btn small" onclick="addOpnameTempRow()">＋ Tambah Baris</button><button class="btn small danger" onclick="clearOpnameTempRows()">Kosongkan</button></div></div><div class="opname-sheet-wrap"><table class="opname-sheet"><colgroup><col><col><col><col><col></colgroup><thead><tr><th colspan="2"><input id="opnameTempLocation" value="" aria-label="Kode lokasi"></th><th colspan="3"><input id="opnameTempCode" value="" aria-label="Kode barang"></th></tr></thead><tbody id="opnameTempBody"></tbody><tfoot><tr><th colspan="2" class="opname-total-label">TOTAL</th><th id="opnameTempRollTotal">0</th><th colspan="2" id="opnameTempMeterTotal">0</th></tr></tfoot></table></div><div class="settings-note" style="margin-top:10px">Isi panjang meter setiap roll. Form ini hanya untuk perhitungan sementara.</div></section><section class="panel"><div class="table-wrap"><table id="opnameTable" data-paginate="15"><thead><tr><th>Tanggal</th><th>Kode Barang</th><th>Nama Barang</th><th class="num">Stok Sistem</th><th class="num">Stok Fisik</th><th class="num">Selisih</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody>${db.opnames.slice().reverse().map(o=>{const resolvedId=resolveTrxItemId(o);const it=itemObj(o.itemId||resolvedId);return `<tr><td>${esc(o.date)}</td><td>${esc(it?.code||o.itemCode||'-')}</td><td>${esc(it?.name||o.itemName||'-')}</td><td class="num">${fmt(o.system)}</td><td class="num">${fmt(o.physical)}</td><td class="num"><b>${fmt(o.diff)}</b></td><td>${esc(o.note)}</td><td><button class="btn small" onclick="openEditOpname('${o.id}')">Edit</button> <button class="btn small danger" onclick="deleteOpname('${o.id}')">Hapus</button></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Belum ada hasil opname</td></tr>'}</tbody></table></div><div class="settings-note">Selisih opname dibuat sebagai transaksi penyesuaian stok agar Stok Barang, Rack, dan Kartu Stok ikut berubah.</div></section>`}
+
+let opnameTempRowSeq=0;
+function toggleOpnameTempForm(){const p=document.getElementById('opnameTempPanel');if(!p)return;p.classList.toggle('hidden');if(!p.classList.contains('hidden')&&!document.querySelector('#opnameTempBody tr')){for(let i=0;i<20;i++)addOpnameTempRow();}}
+function addOpnameTempRow(){const body=document.getElementById('opnameTempBody');if(!body)return;const tr=document.createElement('tr');tr.dataset.row=String(++opnameTempRowSeq);tr.innerHTML=Array.from({length:5},()=>`<td><input type="number" min="0" step="any" inputmode="decimal" aria-label="Meter per roll" oninput="updateOpnameTempTotals()"></td>`).join('');body.appendChild(tr);updateOpnameTempTotals();}
+function updateOpnameTempTotals(){const body=document.getElementById('opnameTempBody');if(!body)return;let meter=0,roll=0;body.querySelectorAll('input').forEach(input=>{if(input.value.trim()!==''){const v=Math.max(0,Number(input.value)||0);meter+=v;roll++;}});const m=document.getElementById('opnameTempMeterTotal'),r=document.getElementById('opnameTempRollTotal');if(m)m.textContent=fmt(meter);if(r)r.textContent=fmt(roll);}
+function clearOpnameTempRows(){const body=document.getElementById('opnameTempBody');if(!body)return;if(!confirm('Kosongkan semua angka hitung sementara?'))return;body.innerHTML='';for(let i=0;i<20;i++)addOpnameTempRow();updateOpnameTempTotals();}
 function reportsView(){return head('Laporan','Ringkasan dan export data transaksi & SPK')+`<div class="grid">${stat('Total Item',db.items.length,'▤')}${stat('Total Qty Stok',fmt(db.items.reduce((a,x)=>a+(ensureStockCache().totalsById.get(x.id)||0),0)),'▣')}${stat('Total SPK',db.spks.length,'✂')}${stat('Transaksi Keluar',db.transactions.filter(t=>t.type==='OUT').length,'⇧')}</div><section class="panel"><h3>Export Laporan</h3><div class="actions"><button class="btn" onclick="exportCSV('stock')">Stok Barang</button><button class="btn" onclick="exportCSV('transactions')">Semua Transaksi</button><button class="btn" onclick="exportCSV('items')">Master Barang</button><button class="btn" onclick="exportCSV('spks')">Rekap Semua SPK & BOM</button><button class="btn" onclick="window.print()">Cetak halaman</button></div></section>`}
 
 function getLocationRepairStats(){
@@ -7229,6 +7266,17 @@ async function repairMissingStockLocations(){
   toast(`Perbaikan selesai: ${changed} referensi lokasi diarahkan ke ${target.name} · ${target.rack}${synced?' dan tersinkron ke Firebase':'. Menunggu sinkronisasi Firebase'}`);
 }
 
+async function refreshPresenceMonitoring(){
+ if(currentUser?.role!=="ADMIN")return toast("Monitoring hanya untuk Admin");
+ const body=document.getElementById("presenceMonitoringRows");if(!body)return;
+ body.innerHTML='<tr><td colspan="5" class="empty">Memuat data...</td></tr>';
+ try{const list=await window.wmsPresenceList();const now=Date.now();
+ body.innerHTML=list.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""))).map(u=>{
+ const ts=Date.parse(u.lastSeen||"");const online=u.online!==false&&Number.isFinite(ts)&&now-ts<90000;
+ return `<tr><td><b>${esc(u.name||"-")}</b></td><td>@${esc(u.username||"-")}</td><td>${esc(u.role||"-")}</td><td><span class="pill ${online?"ok":"bad"}">${online?"ONLINE":"OFFLINE"}</span></td><td>${Number.isFinite(ts)?new Date(ts).toLocaleString("id-ID"):"-"}</td></tr>`;
+ }).join("")||'<tr><td colspan="5" class="empty">Belum ada aktivitas akun.</td></tr>';
+ }catch(e){body.innerHTML=`<tr><td colspan="5" class="empty">Gagal memuat: ${esc(e.message||"")}</td></tr>`;}
+}
 function settingsView(){
   const users=loadWmsUsers();
   const isAdmin=currentUser?.role==='ADMIN';
@@ -7275,6 +7323,12 @@ function settingsView(){
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h3>Monitoring Akun Aktif</h3><button class="btn primary" onclick="refreshPresenceMonitoring()">↻ Refresh</button></div>
+      <div class="settings-note">Khusus ADMIN. Heartbeat tiap 30 detik; akun dianggap ONLINE jika aktivitas terakhir kurang dari 90 detik.</div>
+      <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Status</th><th>Aktivitas Terakhir</th></tr></thead><tbody id="presenceMonitoringRows"><tr><td colspan="5" class="empty">Tekan Refresh untuk memuat monitoring akun.</td></tr></tbody></table></div>
     </section>
   ` : '';
 
@@ -7339,8 +7393,23 @@ function openLocation(lid=''){let x=db.locations.find(i=>i.id===lid)||{name:'',r
 
 /* ==================== MULTI INPUT BARANG KELUAR PER ITEM ==================== */
 let draftMultiOut=[];
+function multiOutAvailableLocations(itemId){
+  if(!itemId) return [];
+  const rows=ensureStockCache().rackRowsById.get(itemObj(itemId)?.id||itemId)||[];
+  return rows.filter(x=>Number(x.qty)>1e-9 && db.locations.some(l=>l.id===x.locId))
+    .map(x=>({locId:x.locId,qty:Number(x.qty)}));
+}
+function multiOutLocationOptions(itemId,selected=''){
+  const rows=multiOutAvailableLocations(itemId);
+  const valid=rows.some(x=>x.locId===selected);
+  const chosen=valid?selected:(rows.length===1?rows[0].locId:(rows[0]?.locId||''));
+  return {chosen,html:`<option value="">- Pilih rak item -</option>`+rows.map(x=>{
+    const l=db.locations.find(z=>z.id===x.locId);
+    return `<option value="${l.id}" ${l.id===chosen?'selected':''}>${esc(l.name)} / ${esc(l.rack)} · Stok ${fmt(x.qty)}</option>`;
+  }).join('')};
+}
 function makeBlankOutRow(){
-  return {tempId:id('OUTROW'),itemId:'',buyerId:'',locId:db.locations[0]?.id||'',qty:0,note:''};
+  return {tempId:id('OUTROW'),itemId:'',buyerId:'',locId:'',qty:0,note:''};
 }
 function openTransaction(type){
   if(type==='IN') return openMultiReceivingModal();
@@ -7377,13 +7446,23 @@ function removeMultiOutRow(tempId){
 function multiOutItemChanged(tempId,itemId){
   const row=draftMultiOut.find(r=>r.tempId===tempId);
   const it=itemObj(itemId);
-  if(row){row.itemId=itemId;if(it){row.buyerId=it.buyerId||'';row.locId=resolveLocId(it.locId||row.locId||'');}}
+  if(row){
+    row.itemId=itemId;
+    row.buyerId=it?.buyerId||'';
+    const locData=multiOutLocationOptions(itemId,row.locId);
+    row.locId=locData.chosen;
+  }
   const unitEl=document.getElementById('out_unit_'+tempId);
   const buyerEl=document.getElementById('out_buyer_'+tempId);
   const locEl=document.getElementById('out_loc_'+tempId);
   if(unitEl) unitEl.textContent=it?.unit||'-';
   if(buyerEl) buyerEl.value=buyerName(it?.buyerId||'');
-  if(locEl && it?.locId) locEl.value=resolveLocId(it.locId);
+  if(locEl){
+    const locData=multiOutLocationOptions(itemId,row?.locId||'');
+    locEl.innerHTML=locData.html;
+    locEl.value=locData.chosen;
+    if(row) row.locId=locData.chosen;
+  }
   if(it){
     const spkId=document.getElementById('outSpkRef')?.value;
     const spk=db.spks.find(x=>x.id===spkId);
@@ -7410,6 +7489,7 @@ function renderMultiIssueModal(presetDate=null,presetNum=null,presetSpk=null){
   const numVal=presetNum??document.getElementById('outNumber')?.value??'';
   const spkVal=presetSpk??document.getElementById('outSpkRef')?.value??'';
   const activeSpks=db.spks.filter(s=>String(s.status||'').toUpperCase()!=='SELESAI');
+  draftMultiOut.forEach(r=>{ if(r.itemId) r.locId=multiOutLocationOptions(r.itemId,r.locId).chosen; });
   const body=`
   <div class="form-grid" style="margin-bottom:10px">
     <div class="field"><label>Tanggal Keluar *</label><input id="outDate" type="date" value="${esc(dateVal)}"></div>
@@ -7448,7 +7528,7 @@ function renderMultiIssueModal(presetDate=null,presetNum=null,presetSpk=null){
               <td><b>${idx+1}</b></td>
               <td><div id="out_combo_${r.tempId}"></div></td>
               <td><input id="out_buyer_${r.tempId}" value="${esc(buyerName(it?.buyerId||r.buyerId||''))}" readonly tabindex="-1" style="width:125px;background:#f8fafc"></td>
-              <td><select id="out_loc_${r.tempId}" style="width:auto;max-width:180px">${locOptions(r.locId)}</select></td>
+              <td><select id="out_loc_${r.tempId}" style="width:auto;max-width:220px">${multiOutLocationOptions(r.itemId,r.locId).html}</select></td>
               <td><input id="out_qty_${r.tempId}" type="number" min="0" step="any" value="${num(r.qty)}"></td>
               <td id="out_unit_${r.tempId}">${esc(it?.unit||'-')}</td>
               <td><input id="out_note_${r.tempId}" value="${esc(r.note||'')}" placeholder="Style / warna / tujuan..." style="width:190px;max-width:190px"></td>
@@ -7485,6 +7565,15 @@ function saveMultiIssueModal(){
     if(!it) return toast('Ada item barang yang tidak valid. Periksa kembali pilihan barang.');
     const stock=stockOf(itemId);
     if(stock<total-1e-6) return toast(`Stok ${it.code} tidak mencukupi. Total keluar: ${fmt(total)}, stok tersedia: ${fmt(stock)}`);
+  }
+  const rackTotals={};
+  validRows.forEach(r=>{const k=r.itemId+'::'+(resolveLocId(r.locId)||'');rackTotals[k]=(rackTotals[k]||0)+num(r.qty);});
+  for(const [key,total] of Object.entries(rackTotals)){
+    const [itemId,locId]=key.split('::');
+    const it=itemObj(itemId);
+    const available=multiOutAvailableLocations(itemId).find(x=>x.locId===locId)?.qty||0;
+    if(!locId) return toast(`Pilih Gudang / Rack untuk item ${it?.code||''}. Rak hanya menampilkan lokasi yang memiliki stok item tersebut.`);
+    if(available<total-1e-6) return toast(`Stok item ${it?.code||''} di rak terpilih tidak mencukupi. Qty keluar: ${fmt(total)}, stok rak: ${fmt(available)}`);
   }
   const now=Date.now();
   validRows.forEach((r,i)=>{
@@ -7571,14 +7660,17 @@ function locComboOptions(){
   }));
 }
 
-function openTransfer(){
+function openTransfer(editId=''){
   if(!db.items.length) return toast('Master Barang masih kosong');
-  const firstItem=db.items[0];
-  const defaultLoc=resolveLocId(firstItem?.locId) || (db.locations[0]?.id||'');
+  const editing=!!editId;
+  const oldTrx=editing?db.transactions.find(t=>t.id===editId && t.type==='MOVE'):null;
+  if(editing && !oldTrx) return toast('Data transfer rack tidak ditemukan');
+  const firstItem=editing?(itemObj(resolveTrxItemId(oldTrx))||db.items[0]):db.items[0];
+  const defaultLoc=editing?resolveLocId(oldTrx.fromLoc):(resolveLocId(firstItem?.locId)||(db.locations[0]?.id||''));
   openModal(
-    'Transfer Rack',
+    editing?'Edit Transfer Rack':'Transfer Rack',
     `<div class="form-grid">
-      <div class="field"><label>Tanggal *</label><input id="mDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+      <div class="field"><label>Tanggal *</label><input id="mDate" type="date" value="${esc(oldTrx?.date||new Date().toISOString().slice(0,10))}"></div>
       <div class="field"><label>Barang * (Ketik / Dropdown)</label><div id="mItemCombo"></div></div>
       <div class="field"><label>Dari Lokasi (Rak Asal) * (Ketik / Dropdown)</label><div id="mFromCombo"></div></div>
       <div class="field"><label>Ke Lokasi (Rak Tujuan) * (Ketik / Dropdown)</label><div id="mToCombo"></div></div>
@@ -7589,59 +7681,78 @@ function openTransfer(){
           <button type="button" class="btn small" onclick="fillTransferQtyFromSourceStock()" title="Isi Qty Transfer dengan seluruh stok di rak asal">Isi Semua</button>
         </div>
       </div>
-      <div class="field"><label>Qty Transfer *</label><input id="mQty" type="number" min="0.0001" step="any" value="0"></div>
+      <div class="field"><label>Qty Transfer *</label><input id="mQty" type="number" min="0.0001" step="any" value="${editing?num(oldTrx.qty):0}"></div>
       <div class="field"><label>Satuan</label><input id="mUnit" readonly value="${esc(firstItem.unit||'')}"></div>
-      <div class="field wide"><label>Keterangan</label><input id="mNote" placeholder="Catatan perpindahan rack..."></div>
+      <div class="field wide"><label>Keterangan</label><input id="mNote" value="${esc(oldTrx?.note||'')}" placeholder="Catatan perpindahan rack..."></div>
     </div>`,
-    'Simpan Transfer',
+    editing?'Simpan Perubahan':'Simpan Transfer',
     ()=>{
-      let item=itemObj(getComboValue('mItemCombo')),qty=num(mQty.value),fromLoc=resolveLocId(getComboValue('mFromCombo')),toLoc=resolveLocId(getComboValue('mToCombo'));
-      if(!item||!toLoc||toLoc===fromLoc)return toast('Pilih barang, rack asal, dan rack tujuan yang berbeda');
+      const item=itemObj(getComboValue('mItemCombo'));
+      const qty=num(document.getElementById('mQty')?.value);
+      const fromLoc=resolveLocId(getComboValue('mFromCombo'));
+      const toLoc=resolveLocId(getComboValue('mToCombo'));
+      if(!item||!fromLoc||!toLoc||toLoc===fromLoc)return toast('Pilih barang, rack asal, dan rack tujuan yang berbeda');
       if(qty<=0)return toast('Qty transfer harus lebih dari 0');
-      const sourceStock=getSourceRackStock(item.id,fromLoc);
+      let sourceStock=getSourceRackStock(item.id,fromLoc);
+      // Saat mengedit, kembalikan sementara qty transaksi lama ke stok asal
+      // agar validasi tidak menghitung transfer yang sedang diedit sebagai pengurang.
+      if(oldTrx && resolveTrxItemId(oldTrx)===item.id && resolveLocId(oldTrx.fromLoc)===fromLoc) sourceStock+=num(oldTrx.qty);
       if(qty>sourceStock+1e-6)return toast(`Qty transfer melebihi stok di rak asal (${fmt(sourceStock)} ${item.unit})`);
-      db.transactions.push({
-        id:id('MOV'),
-        type:'MOVE',
-        date:mDate.value,
-        number:id('MOV'),
-        itemId:item.id,
-        itemCode:item.code,
-        fromLoc,
-        locId:toLoc,
-        qty,
-        unit:item.unit,
-        note:mNote.value.trim(),
-        created:Date.now()
+      const previousItemId=oldTrx?resolveTrxItemId(oldTrx):'';
+      if(editing){
+        Object.assign(oldTrx,{
+          date:document.getElementById('mDate').value,
+          itemId:item.id,
+          itemCode:item.code,
+          fromLoc,
+          locId:toLoc,
+          qty,
+          unit:item.unit,
+          note:document.getElementById('mNote').value.trim()
+        });
+      }else{
+        db.transactions.push({
+          id:id('MOV'),type:'MOVE',date:document.getElementById('mDate').value,
+          number:id('MOV'),itemId:item.id,itemCode:item.code,fromLoc,locId:toLoc,
+          qty,unit:item.unit,note:document.getElementById('mNote').value.trim(),created:Date.now()
+        });
+      }
+      [previousItemId,item.id].filter(Boolean).forEach(itemId=>{
+        const remainingRacks=rackStockMapOf(itemId).filter(r=>r.qty>1e-6&&r.locId);
+        const primary=remainingRacks.sort((a,b)=>b.qty-a.qty)[0]?.locId||'';
+        db.items=db.items.map(x=>x.id===itemId?{...x,locId:primary||resolveLocId(x.locId)||''}:x);
       });
-      const updatedRacks=rackStockMapOf(item.id).filter(r=>r.qty>1e-6 && r.locId);
-      const nextPrimaryLoc=updatedRacks.sort((a,b)=>b.qty-a.qty)[0]?.locId || toLoc;
-      db.items=db.items.map(x=>x.id===item.id?{...x,locId:nextPrimaryLoc}:x);
       closeModal();
       saveDB();
-      toast('Transfer rack berhasil disimpan');
+      toast(editing?'Transfer rack berhasil diperbarui':'Transfer rack berhasil disimpan');
     }
   );
   const locOpts=locComboOptions();
   mountSearchableCombo('mItemCombo',{
-    options:itemComboOptions(),
-    value:firstItem.id,
+    options:itemComboOptions(),value:firstItem.id,
     placeholder:'Ketik kode / nama barang...',
     onChange:()=>onTransferItemChange()
   });
   mountSearchableCombo('mFromCombo',{
-    options:locOpts,
-    value:defaultLoc,
+    options:locOpts,value:defaultLoc,
     placeholder:'Ketik nama gudang / kode rack asal...',
     onChange:()=>updateTransferSourceStock()
   });
   mountSearchableCombo('mToCombo',{
-    options:locOpts,
-    value:'',
+    options:locOpts,value:editing?resolveLocId(oldTrx.locId):'',
     placeholder:'Ketik nama gudang / kode rack tujuan...'
   });
   onTransferItemChange();
+  // Dalam mode edit, pertahankan rak asal yang tersimpan pada transaksi.
+  // onTransferItemChange normalnya memilih rak dengan stok terbesar; itu
+  // tidak boleh menimpa pilihan input saat membuka form edit.
+  if(editing){
+    setComboValue('mFromCombo', resolveLocId(oldTrx.fromLoc), false);
+    setComboValue('mToCombo', resolveLocId(oldTrx.locId), false);
+    updateTransferSourceStock();
+  }
 }
+function openEditTransfer(trxId){openTransfer(trxId);}
 
 function getSourceRackStock(itemId,locId){
   const item=itemObj(itemId);
@@ -7751,72 +7862,87 @@ function onOpnameItemChange(itemId=null){
   sysEl.dataset.rawStock=String(qty);
 }
 
-function openOpname(){
-  opnameLocId='';
+function openEditOpname(opnameId){openOpname(opnameId);}
+function deleteOpname(opnameId){
+  const o=db.opnames.find(x=>String(x.id)===String(opnameId));
+  if(!o)return toast('Hasil opname tidak ditemukan');
+  if(!confirm('Hapus hasil opname ini? Penyesuaian stok yang terkait juga akan dibatalkan.'))return;
+  db.transactions=(db.transactions||[]).filter(t=>t.opnameId!==o.id);
+  db.opnames=db.opnames.filter(x=>x.id!==o.id);
+  saveDB();
+  if(typeof window.flushDBToFirestore==='function')window.flushDBToFirestore();
+  toast('Hasil opname dihapus dan penyesuaian stok dibatalkan');
+}
+function openOpname(opnameId=null){
+  const editingOpname=opnameId?db.opnames.find(x=>String(x.id)===String(opnameId)):null;
+  if(opnameId&&!editingOpname)return toast('Hasil opname tidak ditemukan');
+  opnameLocId=editingOpname?.locId||'';
   stopOpnameCameraScanner(true);
+  const selectedItem=editingOpname?.itemId||'';
+  const selectedLoc=opnameLocId;
+  const oldAdjustment=editingOpname?.adjustmentTrxId||'';
   openModal(
-    'Input Stok Opname',
+    editingOpname?'Edit Hasil Stok Opname':'Input Stok Opname',
     `<div class="form-grid">
       <div class="field wide">
-        <label>Scan Barcode Rack (Scanner USB/Bluetooth atau Kamera)</label>
+        <label>Scan Barcode Rack (opsional)</label>
         <div class="cam-scan-row">
-          <input id="oRackScan" placeholder="Scan barcode Rack atau klik Buka Kamera..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();scanOpnameRack()}">
+          <input id="oRackScan" placeholder="Scan barcode Rack..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();scanOpnameRack()}">
           <button type="button" class="cam-scan-btn" id="oCamToggleBtn" onclick="toggleOpnameCameraScanner()">📷 Buka Kamera</button>
         </div>
-        <small class="muted" id="oRackStatus">Belum ada Rack dipilih. Scan barcode untuk memfilter barang berdasarkan lokasi.</small>
+        <small class="muted" id="oRackStatus">${selectedLoc?'Rack: '+esc(rackCode(selectedLoc)):'Tidak ada rack dipilih. Jika kosong, opname memakai total stok barang.'}</small>
         <div id="oCamBox" class="cam-box hidden">
-          <div class="cam-box-head">
-            <span id="oCamStatusText">Menyiapkan kamera...</span>
-            <div class="cam-box-controls">
-              <select id="oCamDeviceSelect" onchange="switchOpnameCameraDevice(this.value)" title="Pilih Kamera"></select>
-              <button type="button" class="btn small" id="oCamTorchBtn" onclick="toggleOpnameCameraTorch()">⚡ Flash</button>
-              <button type="button" class="btn small danger" onclick="stopOpnameCameraScanner(false)">✕ Tutup</button>
-            </div>
-          </div>
-          <div class="cam-stage">
-            <video id="oCamVideo" playsinline muted autoplay></video>
-            <div class="cam-reticle"></div>
-          </div>
-          <div class="cam-box-foot">
-            <span>Arahkan barcode Rack ke bingkai biru (mendukung Code39, Code128, QR, EAN/UPC)</span>
-            <label class="btn small" style="margin:0;cursor:pointer">🖼 Foto Barcode<input type="file" accept="image/*" capture="environment" hidden onchange="scanOpnameImageFile(event)"></label>
-          </div>
+          <div class="cam-box-head"><span id="oCamStatusText">Menyiapkan kamera...</span><div class="cam-box-controls"><select id="oCamDeviceSelect" onchange="switchOpnameCameraDevice(this.value)"></select><button type="button" class="btn small" id="oCamTorchBtn" onclick="toggleOpnameCameraTorch()">⚡ Flash</button><button type="button" class="btn small danger" onclick="stopOpnameCameraScanner(false)">✕ Tutup</button></div></div>
+          <div class="cam-stage"><video id="oCamVideo" playsinline muted autoplay></video><div class="cam-reticle"></div></div>
+          <div class="cam-box-foot"><span>Arahkan barcode Rack ke bingkai biru</span><label class="btn small" style="margin:0;cursor:pointer">🖼 Foto Barcode<input type="file" accept="image/*" capture="environment" hidden onchange="scanOpnameImageFile(event)"></label></div>
         </div>
       </div>
-      <div class="field"><label>Tanggal</label><input id="oDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+      <div class="field"><label>Tanggal</label><input id="oDate" type="date" value="${esc(editingOpname?.date||new Date().toISOString().slice(0,10))}"></div>
       <div class="field"><label>Barang (Ketik / Dropdown)</label><div id="oItem"></div></div>
       <div class="field"><label>Stok Sistem</label><input id="oSystem" readonly value="0" data-raw-stock="0"></div>
-      <div class="field"><label>Stok Fisik *</label><input id="oPhysical" type="number" step="any" value="0"></div>
-      <div class="field wide"><label>Keterangan</label><input id="oNote"></div>
+      <div class="field"><label>Stok Fisik *</label><input id="oPhysical" type="number" step="any" value="${num(editingOpname?.physical)}"></div>
+      <div class="field wide"><label>Keterangan</label><input id="oNote" value="${esc(editingOpname?.note||'')}"></div>
     </div>`,
-    'Simpan Opname',
+    editingOpname?'Simpan Perubahan':'Simpan Opname',
     ()=>{
-      let item=itemObj(getComboValue('oItem'));
+      const item=itemObj(getComboValue('oItem'));
       if(!item)return toast('Pilih barang');
-      let system=opnameLocId ? getStockInRackForOpname(item.id, opnameLocId) : stockOf(item.id);
-      let physical=num(oPhysical.value),diff=physical-system;
+      const physical=num(document.getElementById('oPhysical')?.value);
+      if(physical<0)return toast('Stok fisik tidak boleh minus');
+      // Batalkan adjustment lama sebelum menghitung saldo sistem terbaru.
+      if(editingOpname){
+        db.transactions=(db.transactions||[]).filter(t=>t.opnameId!==editingOpname.id && t.id!==oldAdjustment);
+        markStockCacheDirty();
+      }
+      const system=opnameLocId?getStockInRackForOpname(item.id,opnameLocId):stockOf(item.id);
+      const diff=Number((physical-system).toFixed(4));
+      const oid=editingOpname?editingOpname.id:id('OPN');
       const rackLabel=opnameLocId?(db.locations.find(l=>l.id===opnameLocId)?.rack||''):'';
-      db.opnames.push({
-        id:id('OPN'),
-        date:oDate.value,
-        itemId:item.id,
-        itemCode:item.code,
-        system,
-        physical,
-        diff,
-        note:(rackLabel?'Rack '+rackLabel+' · ':'')+oNote.value
-      });
-      closeModal();
-      saveDB();
-      toast('Hasil opname tersimpan. Selisih: '+fmt(diff));
+      const note=(rackLabel?'Rack '+rackLabel+' · ':'')+String(document.getElementById('oNote')?.value||'');
+      const record={...(editingOpname||{}),id:oid,date:document.getElementById('oDate').value,itemId:item.id,itemCode:item.code,system,physical,diff,note,locId:opnameLocId||'',adjustmentTrxId:''};
+      if(Math.abs(diff)>1e-9){
+        const trxId=id('TRX');
+        db.transactions.push({id:trxId,type:diff>0?'IN':'OUT',date:record.date,number:'OPNAME-'+oid,itemId:item.id,itemCode:item.code,buyerId:item.buyerId||'',qty:Math.abs(diff),unit:item.unit,locId:opnameLocId||item.locId||db.locations[0]?.id||'',note:'Penyesuaian Stok Opname: '+(note||oid),opnameId:oid,created:Date.now()});
+        record.adjustmentTrxId=trxId;
+      }
+      if(editingOpname){const idx=db.opnames.findIndex(x=>x.id===oid);db.opnames[idx]=record;}else db.opnames.push(record);
+      closeModal();saveDB();
+      if(typeof window.flushDBToFirestore==='function')window.flushDBToFirestore();
+      toast('Stok berhasil disesuaikan. Selisih: '+fmt(diff));
     }
   );
-  mountSearchableCombo('oItem',{
-    options:itemComboOptions(),
-    value:'',
-    placeholder:'Ketik kode / nama barang atau klik panah...',
-    onChange:val=>onOpnameItemChange(val)
-  });
+  mountSearchableCombo('oItem',{options:itemComboOptions(),value:selectedItem,placeholder:'Ketik kode / nama barang atau klik panah...',onChange:val=>onOpnameItemChange(val)});
+  if(selectedItem){
+    onOpnameItemChange(selectedItem);
+    if(editingOpname){
+      const oldTrx=(db.transactions||[]).find(t=>t.id===oldAdjustment);
+      const signed=oldTrx?(oldTrx.type==='IN'?num(oldTrx.qty):-num(oldTrx.qty)):0;
+      const current=num(document.getElementById('oSystem').dataset.rawStock);
+      const adjusted=current-signed;
+      document.getElementById('oSystem').value=fmt(adjusted);
+      document.getElementById('oSystem').dataset.rawStock=String(adjusted);
+    }
+  }
   document.getElementById('oRackScan')?.focus();
 }
 
@@ -8196,6 +8322,7 @@ function clearData(){if(confirm('PERINGATAN: seluruh data WMS di browser ini aka
     doc,
     getDoc,
     setDoc,
+    writeBatch,
     onSnapshot
   } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
   import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -8306,6 +8433,13 @@ function clearData(){if(confirm('PERINGATAN: seluruh data WMS di browser ini aka
     return profile;
   };
   window.wmsAuthLogout = () => signOut(auth);
+  const WMS_PRESENCE=collection(fsDb,"wms_user_presence");
+  window.wmsPresencePing=async (profile,online=true)=>{
+    if(!profile?.uid)return;
+    await setDoc(doc(fsDb,"wms_user_presence",profile.uid),{uid:profile.uid,username:profile.username||"",name:profile.name||"",role:profile.role||"",online:!!online,lastSeen:new Date().toISOString()},{merge:true});
+  };
+  window.wmsPresenceList=async ()=>{const snap=await getDocs(WMS_PRESENCE);return snap.docs.map(d=>d.data());};
+
   window.wmsAuthListUsers = async () => {
     const snap=await getDocs(WMS_USERS);
     return snap.docs
@@ -8386,6 +8520,10 @@ function clearData(){if(confirm('PERINGATAN: seluruh data WMS di browser ini aka
       if(!snap.exists() || snap.data().active===false || snap.data().deleted===true){await signOut(auth);return;}
       const u=cleanProfile(fbUser.uid,snap.data());
       currentUser={...u,loginAt:new Date().toISOString()};
+      try{await window.wmsPresencePing(currentUser,true);}catch(e){console.warn("Presence update failed",e);}
+      if(window.wmsPresenceTimer)clearInterval(window.wmsPresenceTimer);
+      window.wmsPresenceTimer=setInterval(()=>{if(currentUser)window.wmsPresencePing(currentUser,true).catch(()=>{});},30000);
+
       window.wmsAuthReady=true;
       initFirestoreSync();
       const remembered=!!localStorage.getItem(SESSION_KEY);setCurrentSession(currentUser,remembered);
@@ -8470,31 +8608,40 @@ function clearData(){if(confirm('PERINGATAN: seluruh data WMS di browser ini aka
   }
 
   function pushToFirestore(payload, revision) {
-    // Ketiga dokumen dikirim berurutan dan dipisah: main_data, barang_masuk,
-    // barang_keluar. Dengan demikian transaksi masuk/keluar tidak bercampur.
+    // Serialize writes and commit all three documents atomically. This prevents
+    // partial success (main_data updated while IN/OUT failed).
     writeQueue = writeQueue.then(async () => {
-      try {
-        setDbStatus("Menyimpan data terpisah ke Firebase...", false);
-        const parts = splitFirestorePayload(payload, revision);
-        await Promise.all([
-          setDoc(FS_DOC_REF, parts.mainData),
-          setDoc(FS_IN_REF, parts.masukData),
-          setDoc(FS_OUT_REF, parts.keluarData)
-        ]);
-        const latestLocalRevision = readRevision(LOCAL_REV_KEY);
-        if (revision >= latestLocalRevision) {
-          localStorage.setItem(SYNCED_REV_KEY, String(revision));
-          setDbStatus("Tersimpan lokal & Firebase (Masuk/Keluar terpisah)", true);
-        } else {
-          setDbStatus("Menyinkronkan perubahan terbaru...", false);
+      const parts = splitFirestorePayload(payload, revision);
+      let lastError = null;
+      const maxAttempts = 4;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          if (!navigator.onLine) throw new Error("Browser sedang offline");
+          setDbStatus(attempt === 1 ? "Menyimpan ke Firebase..." : `Mencoba ulang Firebase (${attempt}/${maxAttempts})...`, false);
+          const batch = writeBatch(fsDb);
+          batch.set(FS_DOC_REF, parts.mainData);
+          batch.set(FS_IN_REF, parts.masukData);
+          batch.set(FS_OUT_REF, parts.keluarData);
+          await batch.commit();
+
+          const latestLocalRevision = readRevision(LOCAL_REV_KEY);
+          if (revision >= latestLocalRevision) {
+            localStorage.setItem(SYNCED_REV_KEY, String(revision));
+            setDbStatus("Tersimpan di perangkat & Firebase", true);
+          } else {
+            setDbStatus("Firebase tersimpan · Menyinkronkan perubahan terbaru...", false);
+          }
+          return true;
+        } catch (err) {
+          lastError = err;
+          console.error(`Firestore save attempt ${attempt}/${maxAttempts} failed:`, err);
+          if (attempt < maxAttempts) await new Promise(resolve => setTimeout(resolve, Math.min(1000 * (2 ** (attempt - 1)), 8000)));
         }
-        return true;
-      } catch (err) {
-        console.error("Firestore save error:", err);
-        setDbStatus("Gagal sync Firebase · Data lokal aman", false);
-        toast("Data tersimpan di perangkat, tetapi gagal dikirim ke Firebase. Periksa koneksi/Rules Firestore.");
-        return false;
       }
+      setDbStatus("Belum tersimpan di Firebase · Data lokal aman", false);
+      toast("Firebase belum menerima data. Data tetap tersimpan di perangkat dan akan dicoba ulang otomatis.");
+      scheduleReconnectSync();
+      return false;
     });
     return writeQueue;
   }
