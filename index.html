@@ -7266,17 +7266,6 @@ async function repairMissingStockLocations(){
   toast(`Perbaikan selesai: ${changed} referensi lokasi diarahkan ke ${target.name} · ${target.rack}${synced?' dan tersinkron ke Firebase':'. Menunggu sinkronisasi Firebase'}`);
 }
 
-async function refreshPresenceMonitoring(){
- if(currentUser?.role!=="ADMIN")return toast("Monitoring hanya untuk Admin");
- const body=document.getElementById("presenceMonitoringRows");if(!body)return;
- body.innerHTML='<tr><td colspan="5" class="empty">Memuat data...</td></tr>';
- try{const list=await window.wmsPresenceList();const now=Date.now();
- body.innerHTML=list.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""))).map(u=>{
- const ts=Date.parse(u.lastSeen||"");const online=u.online!==false&&Number.isFinite(ts)&&now-ts<90000;
- return `<tr><td><b>${esc(u.name||"-")}</b></td><td>@${esc(u.username||"-")}</td><td>${esc(u.role||"-")}</td><td><span class="pill ${online?"ok":"bad"}">${online?"ONLINE":"OFFLINE"}</span></td><td>${Number.isFinite(ts)?new Date(ts).toLocaleString("id-ID"):"-"}</td></tr>`;
- }).join("")||'<tr><td colspan="5" class="empty">Belum ada aktivitas akun.</td></tr>';
- }catch(e){body.innerHTML=`<tr><td colspan="5" class="empty">Gagal memuat: ${esc(e.message||"")}</td></tr>`;}
-}
 function settingsView(){
   const users=loadWmsUsers();
   const isAdmin=currentUser?.role==='ADMIN';
@@ -7323,12 +7312,6 @@ function settingsView(){
           </tbody>
         </table>
       </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head"><h3>Monitoring Akun Aktif</h3><button class="btn primary" onclick="refreshPresenceMonitoring()">↻ Refresh</button></div>
-      <div class="settings-note">Khusus ADMIN. Heartbeat tiap 30 detik; akun dianggap ONLINE jika aktivitas terakhir kurang dari 90 detik.</div>
-      <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Status</th><th>Aktivitas Terakhir</th></tr></thead><tbody id="presenceMonitoringRows"><tr><td colspan="5" class="empty">Tekan Refresh untuk memuat monitoring akun.</td></tr></tbody></table></div>
     </section>
   ` : '';
 
@@ -8433,13 +8416,6 @@ function clearData(){if(confirm('PERINGATAN: seluruh data WMS di browser ini aka
     return profile;
   };
   window.wmsAuthLogout = () => signOut(auth);
-  const WMS_PRESENCE=collection(fsDb,"wms_user_presence");
-  window.wmsPresencePing=async (profile,online=true)=>{
-    if(!profile?.uid)return;
-    await setDoc(doc(fsDb,"wms_user_presence",profile.uid),{uid:profile.uid,username:profile.username||"",name:profile.name||"",role:profile.role||"",online:!!online,lastSeen:new Date().toISOString()},{merge:true});
-  };
-  window.wmsPresenceList=async ()=>{const snap=await getDocs(WMS_PRESENCE);return snap.docs.map(d=>d.data());};
-
   window.wmsAuthListUsers = async () => {
     const snap=await getDocs(WMS_USERS);
     return snap.docs
@@ -8520,10 +8496,6 @@ function clearData(){if(confirm('PERINGATAN: seluruh data WMS di browser ini aka
       if(!snap.exists() || snap.data().active===false || snap.data().deleted===true){await signOut(auth);return;}
       const u=cleanProfile(fbUser.uid,snap.data());
       currentUser={...u,loginAt:new Date().toISOString()};
-      try{await window.wmsPresencePing(currentUser,true);}catch(e){console.warn("Presence update failed",e);}
-      if(window.wmsPresenceTimer)clearInterval(window.wmsPresenceTimer);
-      window.wmsPresenceTimer=setInterval(()=>{if(currentUser)window.wmsPresencePing(currentUser,true).catch(()=>{});},30000);
-
       window.wmsAuthReady=true;
       initFirestoreSync();
       const remembered=!!localStorage.getItem(SESSION_KEY);setCurrentSession(currentUser,remembered);
