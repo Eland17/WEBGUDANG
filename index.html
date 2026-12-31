@@ -1212,7 +1212,7 @@ body.dark-mode .opname-temp-table tfoot th{background:#142b49;color:#bfdbfe}
  </nav>
 </aside>
 <main class="main">
- <header class="topbar"><div class="top-left"><button class="hamb" id="hamb">☰</button><div><b id="topTitle">Dashboard</b><br><small>Warehouse System</small></div></div><div class="user"><button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Ganti Mode Terang / Gelap" onclick="toggleThemeMode()"><span id="themeToggleIcon">🌙</span><span id="themeToggleLabel" class="theme-toggle-label-text">Mode Gelap</span></button><div class="avatar" id="userAvatar">AD</div><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b id="activeUserName">Administrator</b><span class="user-badge-pill" id="activeUserRole">ADMIN</span></div><small id="dbStatus">Menghubungkan Firebase...</small></div><button class="btn logout-btn" id="logoutBtn" title="Ganti User / Logout" onclick="logoutWmsUser()">Logout</button></div></header>
+ <header class="topbar"><div class="top-left"><button class="hamb" id="hamb">☰</button><div><b id="topTitle">Dashboard</b><br><small>Warehouse System</small></div></div><div class="user"><button type="button" id="presBtn" title="User sedang aktif" hidden>🔔<span id="presCount">0</span></button><button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Ganti Mode Terang / Gelap" onclick="toggleThemeMode()"><span id="themeToggleIcon">🌙</span><span id="themeToggleLabel" class="theme-toggle-label-text">Mode Gelap</span></button><div class="avatar" id="userAvatar">AD</div><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b id="activeUserName">Administrator</b><span class="user-badge-pill" id="activeUserRole">ADMIN</span></div><small id="dbStatus">Menghubungkan Firebase...</small></div><button class="btn logout-btn" id="logoutBtn" title="Ganti User / Logout" onclick="logoutWmsUser()">Logout</button></div></header>
  <div class="content" id="content"></div><div class="footer">WMS Garment CMT</div>
 </main>
 </div>
@@ -9127,6 +9127,91 @@ function approxBytes(obj) {
   });
   scheduleReconnectSync();
 
+</script>
+<!-- Notifikasi user aktif (khusus ADMIN) -->
+<style>
+#presBtn{position:relative;border:1px solid #d5deea;background:#f8fafc;color:#1e293b;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:12px}
+#presBtn[hidden],#presPanel[hidden]{display:none}
+#presCount{display:inline-block;min-width:18px;margin-left:5px;border-radius:9px;background:#16845b;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+#presPanel{position:fixed;z-index:9999;width:250px;max-height:60vh;overflow:auto;background:#fff;color:#1e293b;border:1px solid #d5deea;border-radius:10px;box-shadow:0 10px 30px #0003;padding:12px;font-size:12px}
+#presPanel div{padding:7px 0;border-top:1px solid #8883}
+body.dark-mode #presBtn,body.dark-mode #presPanel{background:#16233a;color:#e2e8f0;border-color:#2b3e5d}
+</style>
+<div id="presPanel" hidden></div>
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, collection, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+  const auth = getAuth(getApp()), fs = getFirestore(getApp());
+  const btn = document.getElementById("presBtn"), panel = document.getElementById("presPanel");
+  let me = null, timer = null, stop = null, docs = [], known = null;
+
+  const beat = (online = true) => me
+    ? setDoc(doc(fs, "wms_presence", me.uid), { name: me.name, role: me.role, online, lastSeen: serverTimestamp() })
+        .catch(e => console.warn("Presence gagal disimpan", e))
+    : Promise.resolve();
+
+  function draw(error) {
+    // Waktu server terbaru dipakai sebagai acuan, supaya jam komputer yang salah tidak berpengaruh
+    const now = Math.max(0, ...docs.map(d => d.time));
+    const list = docs.filter(d => d.uid !== me?.uid && d.online && now - d.time < 150000);
+    document.getElementById("presCount").textContent = list.length;
+    panel.replaceChildren();
+    const line = (tag, text) => { const el = document.createElement(tag); el.textContent = text; panel.appendChild(el); };
+    line("b", "User sedang aktif");
+    if (error) line("div", "Tidak bisa memuat. Periksa Rules Firestore.");
+    else if (!list.length) line("div", "Tidak ada user lain yang aktif.");
+    else list.forEach(u => line("div", "🟢 " + u.name + " · " + u.role));
+    if (error) return;
+    if (known) list.filter(u => !known.has(u.uid)).forEach(u => { if (typeof toast === "function") toast(u.name + " sedang aktif"); });
+    known = new Set(list.map(u => u.uid));
+  }
+
+  function reset() {
+    clearInterval(timer); if (stop) stop();
+    me = null; stop = null; docs = []; known = null;
+    btn.hidden = true; panel.hidden = true;
+  }
+
+  onAuthStateChanged(auth, async user => {
+    reset();
+    if (!user) return;
+    const snap = await getDoc(doc(fs, "wms_users", user.uid)).catch(() => null);
+    const p = snap?.data();
+    if (!p || p.active === false || p.deleted === true || auth.currentUser?.uid !== user.uid) return;
+    me = { uid: user.uid, name: p.name || p.username || "User", role: p.role || "VIEWER" };
+    beat();
+    timer = setInterval(() => beat(), 60000);
+    if (me.role !== "ADMIN") return;
+    btn.hidden = false;
+    stop = onSnapshot(collection(fs, "wms_presence"), s => {
+      docs = s.docs.map(d => {
+        const x = d.data({ serverTimestamps: "estimate" });
+        return { uid: d.id, name: x.name, role: x.role, online: x.online, time: x.lastSeen?.toMillis() || 0 };
+      });
+      draw();
+    }, () => draw(true));
+  });
+
+  btn.addEventListener("click", e => {
+    e.stopPropagation();
+    panel.hidden = !panel.hidden;
+    const r = btn.getBoundingClientRect();
+    panel.style.top = r.bottom + 8 + "px";
+    panel.style.left = Math.max(8, Math.min(r.left, innerWidth - 262)) + "px";
+  });
+  document.addEventListener("click", e => { if (!panel.contains(e.target)) panel.hidden = true; });
+
+  const logout = window.wmsAuthLogout;
+  window.wmsAuthLogout = async () => {
+    clearInterval(timer);
+    await Promise.race([beat(false), new Promise(r => setTimeout(r, 1500))]);
+    return logout();
+  };
+  window.addEventListener("pagehide", () => beat(false));
+  window.addEventListener("pageshow", () => beat());
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) beat(); });
 </script>
 </body>
 </html>
