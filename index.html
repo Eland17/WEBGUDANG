@@ -3343,7 +3343,7 @@ function spkView(){
               <td>${esc(buyerName(s.buyerId))}</td>
               <td>${(s.colors||[]).map(c=>{
                 const szText=(c.sizes||[]).filter(z=>String(z.size||'').toUpperCase()!=='ALL'&&num(z.qty)>0).map(z=>`${z.size}:${fmt(z.qty)}`).join(', ');
-                return `<span class="pill" style="margin:1px 3px 1px 0">${esc(c.color)}: ${fmt(calcColorQty(c))}${szText?' ('+esc(szText)+')':''}</span>`;
+                return `<span class="pill" style="display:flex;width:max-content;margin:3px 0">${esc(c.color)}: ${fmt(calcColorQty(c))}${szText?' ('+esc(szText)+')':''}</span>`;
               }).join('')||'-'}</td>
               <td class="num"><b>${fmt(tot)}</b> PCS</td>
               <td>${mon.cls?`<span class="pill ${mon.cls}">${esc(mon.label)}</span>`:'<span class="pill">BELUM ADA BOM</span>'}</td>
@@ -3563,7 +3563,7 @@ function warehouseSpkRequestView(){
               <td>${esc(buyerName(s.buyerId))}</td>
               <td>${(s.colors||[]).map(c=>{
                 const szText=(c.sizes||[]).filter(z=>String(z.size||'').toUpperCase()!=='ALL'&&num(z.qty)>0).map(z=>`${z.size}:${fmt(z.qty)}`).join(', ');
-                return `<span class="pill" style="margin:1px 3px 1px 0">${esc(c.color)}: ${fmt(calcColorQty(c))}${szText?' ('+esc(szText)+')':''}</span>`;
+                return `<span class="pill" style="display:flex;width:max-content;margin:3px 0">${esc(c.color)}: ${fmt(calcColorQty(c))}${szText?' ('+esc(szText)+')':''}</span>`;
               }).join('')||'-'}</td>
               <td class="num"><b>${fmt(tot)}</b> PCS</td>
               <td>${mon.cls?`<span class="pill ${mon.cls}">${esc(mon.label)}</span>`:'<span class="pill">BELUM ADA BOM</span>'}</td>
@@ -3640,7 +3640,7 @@ function cuttingView(){
               <td>${esc(buyerName(s.buyerId))}</td>
               <td>${(s.colors||[]).map(c=>{
                 const szText=(c.sizes||[]).filter(z=>String(z.size||'').toUpperCase()!=='ALL'&&num(z.qty)>0).map(z=>`${z.size}:${fmt(z.qty)}`).join(', ');
-                return `<span class="pill" style="margin:1px 3px 1px 0">${esc(c.color)}: ${fmt(calcColorQty(c))}${szText?' ('+esc(szText)+')':''}</span>`;
+                return `<span class="pill" style="display:flex;width:max-content;margin:3px 0">${esc(c.color)}: ${fmt(calcColorQty(c))}${szText?' ('+esc(szText)+')':''}</span>`;
               }).join('')||'-'}</td>
               <td class="num"><b>${fmt(tot)}</b> PCS</td>
               <td>${mon.cls?`<span class="pill ${mon.cls}">${esc(mon.label)}</span>`:'<span class="pill">BELUM ADA BOM</span>'}</td>
